@@ -309,6 +309,7 @@ function populateAccountScreen() {
   if (vmaI)  vmaI.value  = userProfile.vma    || '';
   if (fcI)   fcI.value   = userProfile.fc_max || '';
   document.getElementById('account-count').textContent = savedRoutes.length + ' parcours';
+  refreshGarminStatus();
   // Mark active preference buttons
   ['level', 'terrain'].forEach(pref => {
     const val = pref === 'level' ? userProfile.level : userProfile.preferred_terrain;
@@ -475,10 +476,17 @@ async function boot() {
  
   const { data: { session } } = await sb.auth.getSession();
   bootEl.style.display = 'none';
- 
+
   if (session?.user) {
     currentUser = session.user;
     await loadProfile();
+    if (hash === '#garmin-connected') {
+      showToast('Compte Garmin connecté ! 🎉');
+      history.replaceState(null, '', location.pathname);
+    } else if (hash === '#garmin-error') {
+      showToast('Échec de la connexion à Garmin, réessaie', true);
+      history.replaceState(null, '', location.pathname);
+    }
   } else {
     showScreen('screen-login');
   }
@@ -1331,7 +1339,42 @@ function sendToGarminMobile(route) {
   document.getElementById('garmin-filename').textContent = route.name.replace(/\s+/g, '_') + '.gpx';
   document.getElementById('garmin-modal').classList.add('show');
 }
- 
+
+/* ══════════════════════════════════════════════════
+   GARMIN — connexion du compte (OAuth2 PKCE côté Worker)
+   ══════════════════════════════════════════════════ */
+async function garminConnect() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { showToast('Connecte-toi pour lier ton compte Garmin', true); return; }
+  location.href = '/api/garmin/start?access_token=' + encodeURIComponent(session.access_token);
+}
+
+async function garminDisconnect() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  const btn = document.getElementById('garmin-disconnect-btn');
+  if (btn) btn.disabled = true;
+  try {
+    await fetch('/api/garmin/disconnect', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + session.access_token }
+    });
+  } catch (e) {}
+  if (btn) btn.disabled = false;
+  await refreshGarminStatus();
+  showToast('Compte Garmin déconnecté');
+}
+
+async function refreshGarminStatus() {
+  if (!currentUser) return;
+  const { data } = await sb.from('garmin_connections').select('garmin_user_id').eq('user_id', currentUser.id).maybeSingle();
+  const connected = !!data;
+  const connectedRow    = document.getElementById('garmin-connected-row');
+  const disconnectedRow = document.getElementById('garmin-disconnected-row');
+  if (connectedRow)    connectedRow.style.display    = connected ? 'flex' : 'none';
+  if (disconnectedRow) disconnectedRow.style.display = connected ? 'none' : 'flex';
+}
+
 /* ══════════════════════════════════════════════════
    ÉLÉVATION CHART
    ══════════════════════════════════════════════════ */

@@ -71,7 +71,12 @@ async function sha256Base64url(input) {
 
 async function getSupabaseUser(request, env) {
   const authHeader = request.headers.get('Authorization') || '';
-  const token = authHeader.replace(/^Bearer\s+/i, '');
+  const headerToken = authHeader.replace(/^Bearer\s+/i, '');
+  // /api/garmin/start est ouvert par navigation plein écran (pas un fetch()),
+  // donc impossible d'y joindre un header Authorization : on accepte aussi le
+  // token en query string dans ce cas précis.
+  const queryToken = new URL(request.url).searchParams.get('access_token') || '';
+  const token = headerToken || queryToken;
   if (!token) return null;
 
   const res = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
