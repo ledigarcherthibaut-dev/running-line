@@ -7,8 +7,7 @@ PUBLIC_BASE_URL = "https://running-line.fr"
 SUPABASE_URL = "https://zkabmvyiiexuxspywqyi.supabase.co"
 SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InprYWJtdnlpaWV4dXhzcHl3cXlpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwNTkyMDksImV4cCI6MjA5NTYzNTIwOX0.Kgt9auROJpaHsWdZP4Mgr_MPPQTnYuJ0mlLuDDmM01Q"
 # GARMIN_CLIENT_ID est aussi une var publique (voir Start Guide : "can be considered public information")
-# mais on ne le connaît pas encore — à ajouter ici une fois l'app créée sur le portail Garmin.
-# GARMIN_CLIENT_ID = "<à remplir après création de l'app>"
+GARMIN_CLIENT_ID = "497f518e-f271-432f-a7eb-471be0dba6fa"
 
 [assets]
 directory = "./public"
