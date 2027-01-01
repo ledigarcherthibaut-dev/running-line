@@ -32,6 +32,9 @@ export default {
       if (url.pathname === '/api/garmin/disconnect' && request.method === 'POST') {
         return await handleDisconnect(request, env);
       }
+      if (url.pathname === '/api/garmin/push-course' && request.method === 'POST') {
+        return await handlePushCourse(request, env);
+      }
       if (url.pathname === '/api/garmin/webhook/deregistration' && request.method === 'POST') {
         return await handleDeregistration(request, env);
       }
@@ -242,6 +245,86 @@ async function handleDisconnect(request, env) {
   });
 
   return new Response(null, { status: 204 });
+}
+
+/* ── Envoi d'un parcours comme "course" Garmin Connect (Courses API v1) ── */
+
+const GARMIN_COURSES_URL = 'https://apis.garmin.com/training-api/courses/v1/course';
+
+async function refreshGarminToken(conn, env) {
+  const basicAuth = btoa(`${env.GARMIN_CLIENT_ID}:${env.GARMIN_CLIENT_SECRET}`);
+  const res = await fetch(GARMIN_TOKEN_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${basicAuth}`,
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: conn.refresh_token })
+  });
+  if (!res.ok) {
+    console.error('garmin token refresh failed', await res.text());
+    return null;
+  }
+  const token = await res.json();
+  const now = Date.now();
+  await fetch(`${env.SUPABASE_URL}/rest/v1/garmin_connections?user_id=eq.${conn.user_id}`, {
+    method: 'PATCH',
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal'
+    },
+    body: JSON.stringify({
+      access_token: token.access_token,
+      refresh_token: token.refresh_token,
+      expires_at: new Date(now + token.expires_in * 1000).toISOString(),
+      refresh_token_expires_at: new Date(now + token.refresh_token_expires_in * 1000).toISOString(),
+      updated_at: new Date(now).toISOString()
+    })
+  });
+  return token.access_token;
+}
+
+async function handlePushCourse(request, env) {
+  const user = await getSupabaseUser(request, env);
+  if (!user) return new Response('Unauthorized', { status: 401 });
+
+  const connRes = await fetch(
+    `${env.SUPABASE_URL}/rest/v1/garmin_connections?user_id=eq.${user.id}&select=*`,
+    {
+      headers: {
+        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`
+      }
+    }
+  );
+  const rows = await connRes.json();
+  const conn = rows && rows[0];
+  if (!conn) return new Response('Garmin not connected', { status: 404 });
+
+  let accessToken = conn.access_token;
+  if (new Date(conn.expires_at).getTime() < Date.now() + 60_000) {
+    accessToken = await refreshGarminToken(conn, env);
+    if (!accessToken) return new Response('Failed to refresh Garmin token', { status: 502 });
+  }
+
+  let course;
+  try {
+    course = await request.json();
+  } catch {
+    return new Response('Invalid JSON body', { status: 400 });
+  }
+  delete course.courseId;
+
+  const res = await fetch(GARMIN_COURSES_URL, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(course)
+  });
+
+  const text = await res.text();
+  return new Response(text, { status: res.status, headers: { 'Content-Type': 'application/json' } });
 }
 
 /* ── Notifications PUSH Garmin : désinscription / changement de permissions ── */

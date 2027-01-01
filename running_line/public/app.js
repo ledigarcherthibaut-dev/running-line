@@ -1340,6 +1340,52 @@ function sendToGarminMobile(route) {
   document.getElementById('garmin-modal').classList.add('show');
 }
 
+function buildGarminCourse(route) {
+  return {
+    courseName: route.name,
+    description: 'Créé avec Running Line',
+    distance: Math.round((route.distKm || 0) * 1000),
+    elevationGain: route.elevation?.totalAscent || 0,
+    elevationLoss: route.elevation?.totalDescent || 0,
+    geoPoints: route.coords.map(c => ({ latitude: c[1], longitude: c[0], elevation: c[2] || 0 })),
+    activityType: route.terrain === 'trail' ? 'TRAIL_RUNNING' : 'RUNNING',
+    coordinateSystem: 'WGS84'
+  };
+}
+
+/* Envoie le parcours directement vers Garmin Connect (si le compte est lié),
+   sinon retombe sur l'export GPX manuel existant. */
+async function sendToGarmin(route) {
+  if (!route) return;
+  if (!currentUser) { showToast('Connecte-toi pour envoyer vers Garmin', true); return; }
+
+  const { data: conn } = await sb.from('garmin_connections').select('garmin_user_id').eq('user_id', currentUser.id).maybeSingle();
+  if (!conn) { sendToGarminMobile(route); return; }
+
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { sendToGarminMobile(route); return; }
+
+  showToast('Envoi vers Garmin…');
+  try {
+    const res = await fetch('/api/garmin/push-course', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify(buildGarminCourse(route))
+    });
+    if (res.ok) {
+      showToast('✓ Parcours envoyé vers Garmin Connect !');
+    } else if (res.status === 401) {
+      showToast('Connexion Garmin expirée, reconnecte-toi depuis ton compte', true);
+    } else if (res.status === 412) {
+      showToast('Permission Garmin manquante pour importer des parcours', true);
+    } else {
+      showToast('Échec de l\'envoi vers Garmin', true);
+    }
+  } catch (e) {
+    showToast('Échec de l\'envoi vers Garmin', true);
+  }
+}
+
 /* ══════════════════════════════════════════════════
    GARMIN — connexion du compte (OAuth2 PKCE côté Worker)
    ══════════════════════════════════════════════════ */
@@ -1475,7 +1521,7 @@ function renderResultCard(route, idx) {
       <button class="action-btn primary" onclick="event.stopPropagation();openSaveModal(${idx})">💾 Sauvegarder</button>
       <button class="action-btn primary" onclick="event.stopPropagation();downloadGPX(state.routes[${idx}])">⬇ GPX</button>
     </div>
-    <button class="action-btn garmin" style="width:100%;margin-top:4px" onclick="event.stopPropagation();sendToGarminMobile(state.routes[${idx}])">📲 Envoyer vers Garmin</button>
+    <button class="action-btn garmin" style="width:100%;margin-top:4px" onclick="event.stopPropagation();sendToGarmin(state.routes[${idx}])">📲 Envoyer vers Garmin</button>
   </div>`;
  
   // Desktop results strip
@@ -1947,7 +1993,7 @@ function drawFinish(mobile = false) {
         <button class="action-btn primary" onclick="openSaveModal(0)">💾 Sauvegarder</button>
         <button class="action-btn primary" onclick="downloadGPX(state.routes[0])">⬇ GPX</button>
       </div>
-      <button class="action-btn garmin" style="width:100%;margin-top:4px" onclick="sendToGarminMobile(state.routes[0])">📲 Envoyer vers Garmin</button>
+      <button class="action-btn garmin" style="width:100%;margin-top:4px" onclick="sendToGarmin(state.routes[0])">📲 Envoyer vers Garmin</button>
     </div>`;
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const sub = elevation.elevations.filter((_, i) => i % Math.max(1, Math.floor(elevation.elevations.length / 80)) === 0);
@@ -2295,7 +2341,7 @@ function populateResultsPanel(routes) {
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           GPX
         </button>
-        <button class="rp-btn garmin" onclick="event.stopPropagation();sendToGarminMobile(state.routes[${idx}])">
+        <button class="rp-btn garmin" onclick="event.stopPropagation();sendToGarmin(state.routes[${idx}])">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
           Garmin
         </button>
