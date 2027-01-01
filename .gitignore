@@ -21,3 +21,6 @@ npm-debug.log*
 .env
 .env.local
 .env.*.local
+
+# Dashboard OVH — secrets (clé Supabase service_role, hash du mot de passe)
+ovh-dashboard/config.php
