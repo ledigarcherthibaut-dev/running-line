@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Politique de confidentialité — Running Line</title>
+<style>
+  :root {
+    --bg:#F5F0EF; --surface:#FFFFFF; --border:rgba(0,0,0,.10);
+    --text:#000000; --text2:rgba(0,0,0,.62); --text3:rgba(0,0,0,.42);
+    --accent:#F0FB6B;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#131218; --surface:#1D1B24; --border:rgba(255,255,255,.12); --text:#FFFFFF; --text2:rgba(255,255,255,.68); --text3:rgba(255,255,255,.45); }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
+  .back { display: inline-block; margin-bottom: 28px; color: var(--text2); text-decoration: none; font-size: 14px; }
+  .back:hover { text-decoration: underline; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .updated { color: var(--text3); font-size: 13px; margin-bottom: 36px; }
+  h2 { font-size: 17px; margin: 32px 0 10px; }
+  p, li { color: var(--text2); font-size: 14.5px; }
+  ul { padding-left: 20px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; margin: 18px 0; }
+  .accent { color: var(--text); background: var(--accent); padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+  a { color: var(--text); }
+  .placeholder { background: rgba(240,251,107,.25); padding: 1px 6px; border-radius: 4px; }
+  footer { margin-top: 48px; color: var(--text3); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Retour à Running Line</a>
+  <h1>Politique de confidentialité</h1>
+  <div class="updated">Dernière mise à jour : 1er janvier 2027</div>
+
+  <div class="card">
+    <p>Running Line (« l'application », « nous ») permet de générer, dessiner, importer et sauvegarder des parcours de course à pied et de trail. Cette page explique quelles données sont collectées, pourquoi, et comment les gérer. Elle s'applique à la version web et à l'application mobile, qui partagent le même compte et la même base de données.</p>
+  </div>
+
+  <h2>1. Qui est responsable du traitement</h2>
+  <p>Running Line est édité par <span class="placeholder">Thibaut Ledigarcher</span>. Pour toute question ou demande relative à vos données, contact : <span class="placeholder">[email de contact à confirmer]</span>.</p>
+
+  <h2>2. Données collectées</h2>
+  <ul>
+    <li><strong>Compte</strong> : adresse email et mot de passe (stocké de façon chiffrée, nous n'y avons pas accès en clair), prénom optionnel.</li>
+    <li><strong>Préférences</strong> : niveau, terrain préféré, thème d'affichage, et si renseignées, données physiques optionnelles (VMA, FC max).</li>
+    <li><strong>Parcours</strong> : traces GPS (coordonnées géographiques), nom, distance, dénivelé, terrain, et si vous les partagez publiquement, les notes laissées par la communauté.</li>
+    <li><strong>Localisation</strong> : si vous l'autorisez, votre position approximative est utilisée pour centrer la carte et générer des parcours autour de vous. Elle n'est pas conservée au-delà de la session sauf si elle fait partie d'un parcours que vous sauvegardez.</li>
+    <li><strong>Technique</strong> : préférence de thème et état de progression stockés localement dans votre navigateur (localStorage), pas de cookie publicitaire ni traceur tiers.</li>
+  </ul>
+
+  <h2>3. Pourquoi ces données</h2>
+  <p>Pour faire fonctionner le service : créer votre compte, générer et sauvegarder vos parcours, afficher vos statistiques, permettre le partage communautaire si vous l'activez, et exporter vos parcours en GPX (y compris vers des montres/applications tierces comme Garmin Connect, à votre initiative).</p>
+
+  <h2>4. Qui a accès à ces données</h2>
+  <ul>
+    <li><strong>Supabase</strong> — hébergement de la base de données et de l'authentification.</li>
+    <li><strong>Cloudflare</strong> — hébergement du site web.</li>
+    <li><strong>OpenStreetMap / OpenTopoMap / Esri (fonds de carte), BRouter (calcul d'itinéraire), Nominatim (recherche d'adresse)</strong> — ces services reçoivent les coordonnées affichées/recherchées et votre adresse IP directement depuis votre navigateur lors de l'affichage de la carte ou du calcul d'un itinéraire, indépendamment de nous.</li>
+    <li><strong>Garmin Connect</strong> (ou équivalent) — uniquement si vous choisissez d'exporter un parcours vers cette plateforme ; leur propre politique de confidentialité s'applique alors aux données importées chez eux.</li>
+  </ul>
+  <p>Nous ne vendons ni ne partageons vos données à des fins publicitaires.</p>
+
+  <h2>5. Durée de conservation</h2>
+  <p>Vos données sont conservées tant que votre compte est actif. Vous pouvez supprimer un parcours à tout moment depuis l'application, et demander la suppression complète de votre compte et de vos données via le contact ci-dessus.</p>
+
+  <h2>6. Vos droits</h2>
+  <p>Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement, de portabilité et d'opposition sur vos données. Pour l'exercer, contactez-nous à l'adresse indiquée en section 1.</p>
+
+  <h2>7. Sécurité</h2>
+  <p>L'accès à vos parcours et informations de compte est restreint à votre propre utilisateur (règles d'accès appliquées au niveau de la base de données). Les mots de passe ne sont jamais stockés en clair.</p>
+
+  <h2>8. Mineurs</h2>
+  <p>Running Line ne s'adresse pas spécifiquement aux mineurs et ne met pas en œuvre de vérification d'âge. Nous recommandons l'accord d'un parent ou tuteur pour toute utilisation par une personne mineure.</p>
+
+  <h2>9. Modifications</h2>
+  <p>Cette politique peut être mise à jour ; la date de dernière modification est indiquée en haut de page.</p>
+
+  <footer>Running Line — <a href="index.html">retour à l'application</a></footer>
+</div>
+</body>
+</html>
