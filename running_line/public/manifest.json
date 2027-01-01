@@ -2,7 +2,7 @@
   "name": "Running Line",
   "short_name": "Running Line",
   "description": "Générateur de parcours de course et trail",
-  "start_url": "/",
+  "start_url": "/app.html",
   "display": "standalone",
   "orientation": "portrait-primary",
   "theme_color": "#F0FB6B",

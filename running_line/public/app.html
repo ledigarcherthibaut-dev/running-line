@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>
+  try {
+    var t = localStorage.getItem('rl_theme') || 'dark';
+    var eff = t === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : t;
+    document.documentElement.setAttribute('data-theme', eff);
+  } catch (e) {}
+</script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Running Line"/>
+<title>Running Line — Générateur de parcours course & trail</title>
+<meta name="description" content="Génère des boucles de course à pied et trail sur mesure, adaptées à ta distance, ton dénivelé et ton terrain préféré."/>
+<meta property="og:title" content="Running Line"/>
+<meta property="og:description" content="Génère des boucles de course et trail sur mesure en quelques secondes."/>
+<meta property="og:type" content="website"/>
+<meta property="og:image" content="/assets/icons-3d/flag.gif"/>
+<meta name="theme-color" content="#F0FB6B"/>
+<link rel="manifest" href="/manifest.json"/>
+<link rel="preconnect" href="https://unpkg.com"/>
+<link rel="preconnect" href="https://cdn.jsdelivr.net"/>
+<link rel="preconnect" href="https://zkabmvyiiexuxspywqyi.supabase.co"/>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%23F0FB6B'/%3E%3Cpolyline points='4,26 10,14 16,20 22,10 28,18 32,13' stroke='%23000000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='32' cy='13' r='2.5' fill='%23000000'/%3E%3C/svg%3E"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="styles.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
+
+</head>
+<body>
+
+<!-- ════════ BOOT ════════ -->
+<div id="screen-boot">
+  <div class="boot-logo">
+    <div class="boot-icon">
+      <img src="assets/icons-3d/campus-3D-icon=logomark.png" style="width:42px;height:42px;object-fit:contain" alt="">
+    </div>
+    <div class="boot-name">Running <em>Line</em></div>
+  </div>
+  <div class="boot-spinner"></div>
+  <div class="boot-msg" id="boot-msg">Connexion…</div>
+</div>
+
+<!-- ════════ AUTH SCREENS ════════ -->
+<div id="screen-login" class="screen" style="padding:0;overflow:hidden">
+  <div style="position:absolute;inset:0;background:linear-gradient(160deg,var(--bg) 0%,var(--surface3) 45%,var(--bg) 100%);z-index:0"></div>
+  <div style="position:absolute;inset:0;z-index:0;opacity:.06;background-image:linear-gradient(var(--border3) 1px,transparent 1px),linear-gradient(90deg,var(--border3) 1px,transparent 1px);background-size:52px 52px;pointer-events:none"></div>
+  <div style="position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:700px;height:500px;background:radial-gradient(ellipse,rgba(240,251,107,.18) 0%,transparent 68%);z-index:0;pointer-events:none"></div>
+  <div style="position:absolute;bottom:-80px;right:-100px;width:400px;height:400px;background:radial-gradient(ellipse,rgba(190,163,254,.08) 0%,transparent 70%);z-index:0;pointer-events:none"></div>
+
+  <div style="position:relative;z-index:1;width:100%;max-width:440px;padding:32px 20px;overflow-y:auto;max-height:100vh;display:flex;flex-direction:column;align-items:center;animation:fadeUp .5s var(--ease)">
+    <div style="text-align:center;margin-bottom:40px">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:60px;height:60px;background:var(--accent);border-radius:18px;box-shadow:var(--shadow-glow);margin-bottom:20px;border:2px solid rgba(0,0,0,.12)">
+        <img src="assets/icons-3d/campus-3D-icon=logomark.png" style="width:38px;height:38px;object-fit:contain" alt="">
+      </div>
+      <div style="font-family:'Roboto Mono',monospace;font-weight:500;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--text2);margin-bottom:14px">Running Line</div>
+      <h1 style="font-family:'Anton',sans-serif;font-weight:400;font-size:clamp(26px,5.5vw,38px);letter-spacing:.04em;text-transform:uppercase;line-height:1.08;color:var(--text);margin-bottom:14px">
+        Trouve ton prochain<br>terrain de jeu.
+      </h1>
+      <p style="font-size:14px;color:var(--text2);line-height:1.65;max-width:320px;margin:0 auto">Des parcours uniques générés autour de toi, en quelques secondes.</p>
+    </div>
+
+    <div class="auth-card" style="width:100%">
+      <h2>Connexion</h2><p class="sub">Content de te revoir 👋</p>
+      <div class="form-field"><label>Email</label><input id="login-email" class="form-input" type="email" placeholder="ton@email.com" autocomplete="email" inputmode="email"/></div>
+      <div class="form-field"><label>Mot de passe</label><input id="login-pass" class="form-input" type="password" placeholder="••••••••" autocomplete="current-password"/></div>
+      <div class="form-error" id="login-error"></div>
+      <button class="btn-primary" id="login-btn" onclick="doLogin()" style="margin-top:8px">Se connecter</button>
+      <div style="text-align:right;margin-top:10px"><button class="link-btn" onclick="showScreen('screen-forgot')">Mot de passe oublié ?</button></div>
+      <div class="auth-switch">Pas de compte ? <button class="link-btn" onclick="showScreen('screen-register')">S'inscrire gratuitement</button></div>
+    </div>
+    <a href="privacy.html" target="_blank" rel="noopener" style="margin-top:22px;font-size:11px;color:var(--text3);text-decoration:none">Politique de confidentialité</a>
+  </div>
+</div>
+
+<div id="screen-register" class="screen">
+  <div class="auth-logo">
+    <div class="logo-icon"><img src="assets/icons-3d/campus-3D-icon=logomark.png" style="width:30px;height:30px;object-fit:contain" alt=""></div>
+    <h1>Running <em>Line</em></h1>
+  </div>
+  <div class="auth-card">
+    <h2>Créer un compte</h2><p class="sub">Rejoins Running Line gratuitement</p>
+    <div class="form-field"><label>Prénom</label><input id="reg-name" class="form-input" type="text" placeholder="Prénom" autocomplete="given-name"/></div>
+    <div class="form-field"><label>Email</label><input id="reg-email" class="form-input" type="email" placeholder="ton@email.com" autocomplete="email" inputmode="email"/></div>
+    <div class="form-field"><label>Mot de passe <span style="color:var(--text3)">(6 min)</span></label><input id="reg-pass" class="form-input" type="password" placeholder="••••••••" autocomplete="new-password"/></div>
+    <div class="form-field">
+      <label>Thème</label>
+      <div style="display:flex;gap:8px">
+        <button class="choice-btn" id="theme-choice-dark" onclick="setTheme('dark',this)" style="flex:1;padding:10px 6px"><span class="c-icon">🌙</span><span class="c-label">Sombre</span></button>
+        <button class="choice-btn selected" id="theme-choice-auto" onclick="setTheme('auto',this)" style="flex:1;padding:10px 6px"><span class="c-icon">⚡</span><span class="c-label">Auto</span></button>
+        <button class="choice-btn" id="theme-choice-light" onclick="setTheme('light',this)" style="flex:1;padding:10px 6px"><span class="c-icon">☀️</span><span class="c-label">Clair</span></button>
+      </div>
+    </div>
+    <div class="form-error" id="reg-error"></div>
+    <button class="btn-primary" id="reg-btn" onclick="doRegister()" style="margin-top:8px">Créer mon compte</button>
+    <div class="auth-switch">Déjà un compte ? <button class="link-btn" onclick="showScreen('screen-login')">Se connecter</button></div>
+  </div>
+</div>
+
+<div id="screen-forgot" class="screen">
+  <div class="auth-card">
+    <h2>Mot de passe oublié</h2><p class="sub">On t'envoie un lien de réinitialisation.</p>
+    <div class="form-field"><label>Email</label><input id="forgot-email" class="form-input" type="email" placeholder="ton@email.com" inputmode="email"/></div>
+    <div class="form-error" id="forgot-error"></div>
+    <button class="btn-primary" id="forgot-btn" onclick="doForgot()" style="margin-top:8px">Envoyer le lien</button>
+    <button class="btn-secondary" onclick="showScreen('screen-login')">← Retour</button>
+  </div>
+</div>
+
+<div id="screen-onboarding" class="screen">
+  <div style="width:100%;max-width:420px">
+    <div class="progress-dots" id="ob-dots"><div class="dot active"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="ob-step active" id="ob-step-1">
+      <div class="auth-logo" style="margin-bottom:20px">
+        <div class="logo-icon"><svg viewBox="0 0 36 36" fill="none" width="28" height="28"><polyline points="4,26 10,14 16,20 22,10 28,18 32,13" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="13" r="2.5" fill="#ffffff"/></svg></div>
+        <h1 style="font-size:22px">Running <em>Line</em></h1>
+      </div>
+      <p class="ob-step-title">Quel est ton niveau ?</p>
+      <p class="ob-step-sub">On adapte les parcours à ton profil — 30 secondes chrono ⚡</p>
+      <div class="choice-grid cols3">
+        <button class="choice-btn" onclick="selectChoice('level','beginner',this)"><span class="c-icon">🌱</span><span class="c-label">Débutant<br><small style="color:var(--text3);font-size:10px">&lt;1 an</small></span></button>
+        <button class="choice-btn" onclick="selectChoice('level','intermediate',this)"><span class="c-icon">🏃</span><span class="c-label">Inter.<br><small style="color:var(--text3);font-size:10px">1-3 ans</small></span></button>
+        <button class="choice-btn" onclick="selectChoice('level','advanced',this)"><span class="c-icon">⚡</span><span class="c-label">Avancé<br><small style="color:var(--text3);font-size:10px">&gt;3 ans</small></span></button>
+      </div>
+      <button class="btn-primary" onclick="obNext(1)">Suivant →</button>
+      <button class="btn-secondary" style="margin-top:6px;font-size:12px;opacity:.7" onclick="obSkip(1)">Passer</button>
+    </div>
+    <div class="ob-step" id="ob-step-2">
+      <p class="ob-step-title">Type de sortie préféré</p>
+      <p class="ob-step-sub">Pour pré-régler le terrain</p>
+      <div class="choice-grid">
+        <button class="choice-btn" onclick="selectChoice('terrain','road',this)"><span class="c-icon">🛣️</span><span class="c-label">Route</span></button>
+        <button class="choice-btn" onclick="selectChoice('terrain','mixed',this)"><span class="c-icon">🌿</span><span class="c-label">Mixte</span></button>
+        <button class="choice-btn" onclick="selectChoice('terrain','trail',this)"><span class="c-icon">🏔️</span><span class="c-label">Trail</span></button>
+        <button class="choice-btn" onclick="selectChoice('terrain','any',this)"><span class="c-icon">🎲</span><span class="c-label">Peu importe</span></button>
+      </div>
+      <button class="btn-primary" onclick="obNext(2)">Suivant →</button>
+      <button class="btn-secondary" onclick="obPrev(2)">← Retour</button>
+      <button class="btn-secondary" style="margin-top:6px;font-size:12px;opacity:.7" onclick="obSkip(2)">Passer</button>
+    </div>
+    <div class="ob-step" id="ob-step-3">
+      <p class="ob-step-title">Distance habituelle</p>
+      <p class="ob-step-sub">Pour préremplir la distance cible</p>
+      <div class="choice-grid">
+        <button class="choice-btn" onclick="selectChoice('dist','5',this)"><span class="c-icon">🐢</span><span class="c-label">5 km</span></button>
+        <button class="choice-btn" onclick="selectChoice('dist','10',this)"><span class="c-icon">🏅</span><span class="c-label">10 km</span></button>
+        <button class="choice-btn" onclick="selectChoice('dist','20',this)"><span class="c-icon">💪</span><span class="c-label">20 km</span></button>
+        <button class="choice-btn" onclick="selectChoice('dist','30',this)"><span class="c-icon">🦅</span><span class="c-label">30 km+</span></button>
+      </div>
+      <button class="btn-primary" onclick="finishOnboarding()">Commencer 🚀</button>
+      <button class="btn-secondary" onclick="obPrev(3)">← Retour</button>
+      <button class="btn-secondary" style="margin-top:6px;font-size:12px;opacity:.7" onclick="obSkip(3)">Passer</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-account" class="screen">
+  <div class="auth-card" style="max-width:440px;width:100%">
+    <div class="account-avatar" id="account-avatar">?</div>
+    <h2 style="text-align:center;margin-bottom:4px" id="account-name">—</h2>
+    <p style="text-align:center;color:var(--text3);font-size:12px;margin-bottom:20px" id="account-email">—</p>
+    <div class="account-row">
+      <span class="ar-label">Thème</span>
+      <button onclick="cycleTheme()" id="theme-cycle-btn" style="background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:5px 12px;color:var(--text);font-family:'Roboto Mono',monospace;font-size:11px;cursor:pointer">🌙 Sombre</button>
+    </div>
+    <div style="margin-bottom:16px">
+      <p style="font-family:'Roboto Mono',monospace;font-size:9.5px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">Niveau</p>
+      <div class="ob-choices" id="acc-level-choices" style="display:flex;gap:7px;flex-wrap:wrap">
+        <button class="choice-btn" data-pref="level" data-val="beginner"    onclick="accSelectPref('level','beginner',this)"><span class="c-icon">🌱</span><span class="c-label">Débutant</span></button>
+        <button class="choice-btn" data-pref="level" data-val="intermediate" onclick="accSelectPref('level','intermediate',this)"><span class="c-icon">🏃</span><span class="c-label">Inter.</span></button>
+        <button class="choice-btn" data-pref="level" data-val="advanced"    onclick="accSelectPref('level','advanced',this)"><span class="c-icon">⚡</span><span class="c-label">Avancé</span></button>
+      </div>
+    </div>
+    <div style="margin-bottom:16px">
+      <p style="font-family:'Roboto Mono',monospace;font-size:9.5px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">Terrain préféré</p>
+      <div class="ob-choices" id="acc-terrain-choices" style="display:flex;gap:7px;flex-wrap:wrap">
+        <button class="choice-btn" data-pref="terrain" data-val="road"  onclick="accSelectPref('terrain','road',this)"><span class="c-icon">🛣️</span><span class="c-label">Route</span></button>
+        <button class="choice-btn" data-pref="terrain" data-val="mixed" onclick="accSelectPref('terrain','mixed',this)"><span class="c-icon">🌿</span><span class="c-label">Mixte</span></button>
+        <button class="choice-btn" data-pref="terrain" data-val="trail" onclick="accSelectPref('terrain','trail',this)"><span class="c-icon">🏔️</span><span class="c-label">Trail</span></button>
+        <button class="choice-btn" data-pref="terrain" data-val="any"   onclick="accSelectPref('terrain','any',this)"><span class="c-icon">🎲</span><span class="c-label">Peu importe</span></button>
+      </div>
+    </div>
+    <div style="margin-bottom:14px">
+      <p style="font-family:'Roboto Mono',monospace;font-size:9.5px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">Données physiques <span style="font-size:9px;opacity:.6">(optionnel)</span></p>
+      <div style="display:flex;gap:8px">
+        <label style="flex:1;font-size:12px;color:var(--text2)">VMA (km/h)
+          <input id="acc-vma-input" type="number" min="5" max="30" step="0.5" placeholder="—"
+            style="display:block;width:100%;margin-top:4px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px;color:var(--text);font-size:14px;outline:none;min-height:40px"
+            onblur="savePhysicalData()"/>
+        </label>
+        <label style="flex:1;font-size:12px;color:var(--text2)">FC max (bpm)
+          <input id="acc-fcmax-input" type="number" min="100" max="230" step="1" placeholder="—"
+            style="display:block;width:100%;margin-top:4px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px;color:var(--text);font-size:14px;outline:none;min-height:40px"
+            onblur="savePhysicalData()"/>
+        </label>
+      </div>
+    </div>
+    <div class="account-row"><span class="ar-label">Parcours sauvegardés</span><span class="ar-val" id="account-count">—</span></div>
+    <div style="margin-top:18px">
+      <p style="font-family:'Roboto Mono',monospace;font-size:9.5px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">Modifier le mot de passe</p>
+      <div class="form-field" style="margin-bottom:8px"><input id="new-pass-input" class="form-input" type="password" placeholder="Nouveau mot de passe" autocomplete="new-password"/></div>
+      <button class="btn-primary" onclick="doUpdatePassword()" style="font-size:13px;min-height:46px">Mettre à jour</button>
+    </div>
+    <div class="danger-zone"><p>⚠️ Zone dangereuse</p>
+      <button class="btn-secondary" style="border-color:rgba(255,107,107,.3);color:var(--danger);margin-top:0" onclick="doLogout()">Se déconnecter</button>
+    </div>
+    <button class="btn-secondary" onclick="backToApp()" style="margin-top:10px">← Retour à l'app</button>
+    <a href="privacy.html" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:16px;font-size:11px;color:var(--text3);text-decoration:none">Politique de confidentialité</a>
+  </div>
+</div>
+
+<!-- ════════ MOBILE PROFILE BTN (fixed, top-right) ════════ -->
+<button id="mobile-profile-btn" onclick="showScreen('screen-account')"
+  style="display:none;align-items:center;justify-content:center;
+  position:fixed;top:14px;right:14px;z-index:600;
+  width:40px;height:40px;border-radius:50%;
+  background:var(--accent);
+  border:1.5px solid rgba(0,0,0,.15);color:var(--text);
+  font-family:'Anton',sans-serif;font-weight:400;font-size:15px;text-transform:uppercase;
+  box-shadow:var(--shadow-sm);transition:all .2s;line-height:1">?</button>
+
+<!-- ════════ MOBILE NAV ════════ -->
+<div id="mobile-nav">
+  <button class="mnav-btn active" data-page="map" onclick="mobileNav('map')">
+    <span class="mn-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>Accueil
+  </button>
+  <button class="mnav-btn" data-page="creer" onclick="mobileNav('creer')">
+    <span class="mn-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>G&#233;n&#233;rer
+  </button>
+  <button class="mnav-btn" data-page="parcours" onclick="mobileNav('parcours')">
+    <span class="mn-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>Parcours
+  </button>
+  <button class="mnav-btn" data-page="explorer" onclick="mobileNav('explorer')">
+    <span class="mn-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>Explorer
+  </button>
+</div>
+
+<!-- ════════ DRAW TOOLBAR ════════ -->
+<div class="draw-toolbar" id="draw-toolbar">
+  <button class="draw-tool-btn active-tool" id="draw-btn-add" onclick="setDrawTool('add')">+ Point</button>
+  <button class="draw-tool-btn" id="draw-btn-undo" onclick="drawUndo()">↩ Annuler</button>
+  <button class="draw-tool-btn" id="draw-btn-finish" onclick="drawFinish()" style="background:var(--accent);color:var(--on-accent);border-color:rgba(0,0,0,.2)">✓ Terminer</button>
+  <button class="draw-tool-btn danger" id="draw-btn-clear" onclick="drawClear()">✕ Effacer</button>
+</div>
+<div class="draw-info-pill" id="draw-info-pill">Clique sur la carte pour ajouter un point</div>
+
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ════════ MODALS ════════ -->
+<div class="modal-backdrop" id="garmin-modal" role="dialog" aria-modal="true" aria-labelledby="garmin-modal-title">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 id="garmin-modal-title" style="color:var(--sky)">📲 Envoyer vers Garmin</h3>
+    <p>Le fichier <strong id="garmin-filename">parcours.gpx</strong> a été téléchargé.</p>
+    <a href="https://connect.garmin.com/modern/courses/create" target="_blank" rel="noopener" style="display:block;width:100%;padding:13px;background:rgba(103,212,255,.08);border:1.5px solid rgba(103,212,255,.3);border-radius:var(--r-md);color:var(--sky);font-family:'Anton',sans-serif;font-weight:700;font-size:14px;text-align:center;text-decoration:none;margin-bottom:14px;min-height:46px;line-height:2">Ouvrir Garmin Connect →</a>
+    <ol><li>Menu <strong>Plus</strong> → <strong>Entraînements</strong> → <strong>Parcours</strong></li><li>Icône <strong>↑ Importer</strong> → sélectionne le GPX</li></ol>
+    <button class="modal-close" onclick="closeModal('garmin-modal')">Compris ✓</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="save-modal" role="dialog" aria-modal="true" aria-labelledby="save-modal-title">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 id="save-modal-title">💾 Enregistrer le parcours</h3>
+    <input id="save-name-input" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);padding:13px 16px;color:var(--text);font-size:15px;outline:none;margin-bottom:12px;min-height:46px" type="text" placeholder="Ex: Tour de la forêt"/>
+    <label style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text2);cursor:pointer;margin-bottom:9px"><input type="checkbox" id="save-fav-check" style="width:16px;height:16px;accent-color:var(--fav);cursor:pointer"/> Marquer en favori ⭐</label>
+    <div style="background:var(--accent-dim);border:1px solid rgba(240,251,107,.45);border-radius:var(--r-md);padding:12px 14px;margin-bottom:16px;cursor:pointer" onclick="document.getElementById('save-public-check').click()">
+      <label style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text);cursor:pointer">
+        <input type="checkbox" id="save-public-check" style="width:16px;height:16px;accent-color:var(--secondary);cursor:pointer" checked/>
+        <div>
+          <div style="font-weight:600">🌍 Partager à la communauté</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:2px;font-family:'Roboto Mono',monospace">Visible dans l'explorateur pour tous</div>
+        </div>
+      </label>
+    </div>
+    <div style="display:flex;gap:9px">
+      <button class="modal-close" style="margin-top:0" onclick="closeModal('save-modal')">Annuler</button>
+      <button class="modal-close" style="margin-top:0;background:var(--accent);border-color:rgba(0,0,0,.15);color:var(--on-accent);font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.04em" onclick="confirmSave()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="rate-modal" role="dialog" aria-modal="true" aria-labelledby="rate-modal-title">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 id="rate-modal-title">⭐ Noter ce parcours</h3>
+    <p id="rate-modal-route-name" style="font-weight:700;color:var(--text);margin-bottom:4px"></p>
+    <div class="rate-stars-big" id="rate-stars-big">
+      <span class="rate-star-big" onclick="setRateStar(1)">⭐</span><span class="rate-star-big" onclick="setRateStar(2)">⭐</span>
+      <span class="rate-star-big" onclick="setRateStar(3)">⭐</span><span class="rate-star-big" onclick="setRateStar(4)">⭐</span><span class="rate-star-big" onclick="setRateStar(5)">⭐</span>
+    </div>
+    <input style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 16px;color:var(--text);font-size:14px;outline:none;margin-bottom:14px;min-height:44px" id="rate-comment" type="text" placeholder="Commentaire (optionnel)"/>
+    <div style="display:flex;gap:9px">
+      <button class="modal-close" style="margin-top:0" onclick="closeModal('rate-modal')">Annuler</button>
+      <button class="modal-close" style="margin-top:0;background:rgba(255,209,102,.08);border-color:rgba(255,209,102,.3);color:var(--fav)" onclick="submitRating()">Envoyer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     APP DESKTOP
+     ════════════════════════════════════ -->
+<div id="app">
+
+  <!-- HEADER -->
+  <header id="app-header">
+    <a class="header-logo" onclick="navigateTo('home')">
+      <div class="header-logo-mark">
+        <svg viewBox="0 0 36 36" fill="none"><polyline points="4,26 10,14 16,20 22,10 28,18 32,13" stroke="#000000" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="13" r="2.5" fill="#000000"/></svg>
+      </div>
+      <span class="header-logo-name">Running <em>Line</em></span>
+    </a>
+
+    <nav id="main-nav">
+      <button class="main-nav-btn active" data-page="home" onclick="navigateTo('home')">
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span> Accueil
+      </button>
+      <button class="main-nav-btn" data-page="generate" onclick="navigateTo('generate')">
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> Générer
+      </button>
+      <button class="main-nav-btn" data-page="routes" onclick="navigateTo('routes')">
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span> Mes parcours
+      </button>
+      <button class="main-nav-btn" data-page="explorer" onclick="navigateTo('explorer')">
+        <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span> Explorer
+      </button>
+    </nav>
+
+    <div class="header-right">
+      <button class="hdr-btn" id="theme-toggle-btn" onclick="cycleThemeQuick()" title="Thème" aria-label="Changer de thème">🌙</button>
+      <button class="user-avatar-btn" id="user-btn" onclick="showScreen('screen-account')" aria-label="Mon compte">?</button>
+    </div>
+  </header>
+
+  <!-- BODY -->
+  <div id="app-body">
+
+    <!-- ══ HOME PAGE ══ -->
+    <div class="page active" id="page-home">
+
+      <!-- Left: interactive map -->
+      <div class="home-map-panel" id="home-map-panel">
+        <div id="map-home"></div>
+        <div class="home-map-gradient"></div>
+        <div class="home-map-top-grad"></div>
+        <div class="home-map-bottom-grad"></div>
+        <div class="home-map-hint">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Clique pour générer un parcours
+        </div>
+      </div>
+
+      <!-- Right: content area (dashboard ↔ gen panel) -->
+      <div class="home-content-area">
+
+        <!-- Dashboard panel -->
+        <div class="home-dashboard-panel" id="home-dashboard-panel">
+
+          <div class="home-hero">
+            <video class="home-hero-video" autoplay muted loop playsinline>
+              <source src="assets/backgrounds/Background_SEQ_v2.mp4" type="video/mp4">
+            </video>
+            <div class="hero-left">
+              <div class="hero-greeting"><span id="hero-name">Coureur</span></div>
+              <h1 class="hero-title">Prêt pour ta<br>prochaine <em>sortie</em> ?</h1>
+              <p class="hero-sub">Des itinéraires uniques générés en secondes, autour de toi.</p>
+              <div class="hero-ctas">
+                <button class="cta-primary" onclick="navigateTo('generate')">Générer un parcours</button>
+                <button class="cta-secondary" onclick="navigateTo('explorer')">🧭 Explorer autour de moi</button>
+              </div>
+            </div>
+            <img src="assets/icons-3d/trophy.gif" class="hero-icon-3d" alt="" aria-hidden="true">
+          </div>
+
+          <div class="home-stats">
+            <div class="stat-card">
+              <div class="stat-card-icon"><img src="assets/icons-3d/campus-3D-icon=fire.png" style="width:32px;height:32px;object-fit:contain" alt=""></div>
+              <div class="stat-card-val" id="stat-km">0 <span>km</span></div>
+              <div class="stat-card-label">Distance totale</div>
+              <div class="stat-card-delta">↑ ce mois</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-icon"><img src="assets/icons-3d/campus-3D-icon=sablier.png" style="width:32px;height:32px;object-fit:contain" alt=""></div>
+              <div class="stat-card-val" id="stat-dp">0 <span>m</span></div>
+              <div class="stat-card-label">Dénivelé cumulé</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-icon"><img src="assets/icons-3d/campus-3D-icon=flag.png" style="width:32px;height:32px;object-fit:contain" alt=""></div>
+              <div class="stat-card-val" id="stat-routes">0</div>
+              <div class="stat-card-label">Parcours créés</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-icon"><img src="assets/icons-3d/campus-3D-icon=coeur.png" style="width:32px;height:32px;object-fit:contain" alt=""></div>
+              <div class="stat-card-val" id="stat-favs">0</div>
+              <div class="stat-card-label">Favoris</div>
+            </div>
+          </div>
+
+          <div class="home-section" id="home-recent-section" style="display:none">
+            <div class="section-hd">
+              <div>
+                <div class="section-hd-title">Derniers parcours</div>
+                <div class="section-hd-sub">Tes créations récentes</div>
+              </div>
+              <button class="section-hd-link" onclick="navigateTo('routes')">Voir tout</button>
+            </div>
+            <div class="recent-routes" id="home-recent-routes"></div>
+          </div>
+
+        </div><!-- /home-dashboard-panel -->
+
+        <!-- Gen panel: slides in from left on map click -->
+        <div class="home-gen-panel" id="home-gen-panel">
+          <div class="home-gen-header">
+            <button class="rp-back-btn" onclick="closeHomeGenPanel()" title="Retour">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div>
+              <div class="gen-panel-title" style="display:flex;align-items:center;gap:8px"><img src="assets/icons-3d/campus-3D-icon=Bolt.png" style="width:24px;height:24px;object-fit:contain" alt=""> Générer un parcours</div>
+              <div class="gen-panel-sub">Configure les paramètres ci-dessous</div>
+            </div>
+          </div>
+          <div class="home-gen-body">
+            <div class="gen-input-group">
+              <label class="gen-input-label">Point de départ</label>
+              <div class="gen-input-row">
+                <input id="hg-input-start" class="gen-input" type="text" placeholder="Ville, lieu ou GPS…" autocomplete="off" autocorrect="off"/>
+                <button class="gen-geo-btn" onclick="geolocateHome()" title="Ma position" aria-label="Ma position">📍</button>
+              </div>
+            </div>
+            <div class="gen-input-group">
+              <label class="gen-input-label">Distance cible</label>
+              <div class="metric-card" style="margin-bottom:0">
+                <div class="mc-value-row">
+                  <span class="mc-val" id="hg-dist-val">15</span>
+                  <span class="mc-unit">km</span>
+                </div>
+                <input type="range" class="mc-range" id="hg-input-distance" min="1" max="100" step="0.5" value="15"
+                  oninput="document.getElementById('hg-dist-val').textContent=parseFloat(this.value).toFixed(this.value%1?1:0)"/>
+              </div>
+            </div>
+            <div class="gen-input-group">
+              <label class="gen-input-label">D+ cible</label>
+              <div class="metric-card" style="margin-bottom:0">
+                <div class="mc-value-row">
+                  <span class="mc-val" id="hg-elev-val">150</span>
+                  <span class="mc-unit">m</span>
+                </div>
+                <input type="range" class="mc-range" id="hg-input-elev" min="0" max="2000" step="25" value="150"
+                  oninput="document.getElementById('hg-elev-val').textContent=this.value"/>
+              </div>
+            </div>
+            <div class="gen-input-group">
+              <label class="gen-input-label">Terrain</label>
+              <div class="terrain-cards">
+                <div class="terrain-card" onclick="hgSetTerrain('road',this)">
+                  <span class="tc-icon">🛣️</span>
+                  <div class="tc-info"><div class="tc-name">Route</div><div class="tc-sub">Asphalte · Ville</div></div>
+                </div>
+                <div class="terrain-card selected" id="hg-terrain-mixed" onclick="hgSetTerrain('mixed',this)">
+                  <span class="tc-icon">🌿</span>
+                  <div class="tc-info"><div class="tc-name">Mixte</div><div class="tc-sub">Route + Chemin</div></div>
+                </div>
+                <div class="terrain-card" onclick="hgSetTerrain('trail',this)">
+                  <span class="tc-icon">🏔️</span>
+                  <div class="tc-info"><div class="tc-name">Trail pur</div><div class="tc-sub">≤30% asphalte</div></div>
+                </div>
+                <div class="terrain-card" onclick="hgSetTerrain('any',this)">
+                  <span class="tc-icon">🎲</span>
+                  <div class="tc-info"><div class="tc-name">Libre</div><div class="tc-sub">Algo libre</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="home-gen-footer">
+            <button class="gen-btn-next" onclick="homeStartGenerate()" style="width:100%">Configurer et générer →</button>
+          </div>
+        </div><!-- /home-gen-panel -->
+
+      </div><!-- /home-content-area -->
+
+    </div><!-- /page-home -->
+
+    <!-- ══ GENERATE PAGE ══ -->
+<div class="page" id="page-generate">
+  <div class="panel-slide-wrap">
+
+    <!-- ── CONFIG PANEL (all params, unified scroll) ── -->
+    <div class="gen-panel" id="gen-config-panel">
+      <div class="gen-panel-header">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:2px">
+          <img src="assets/icons-3d/campus-3D-icon=Bolt.png" class="panel-icon-3d" alt="">
+          <div class="gen-panel-title">Générer un parcours</div>
+        </div>
+        <div class="gen-segmented">
+          <button class="gen-seg-btn active" id="gmt-gen" onclick="switchGenPageMode('generate')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Générer
+          </button>
+          <button class="gen-seg-btn" id="gmt-draw" onclick="switchGenPageMode('draw')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Dessiner
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress panel (shown during generation, hides form) -->
+      <div id="gen-progress-panel">
+        <div class="gp-icon"><img src="assets/icons-3d/logomark.gif" style="width:52px;height:52px;object-fit:contain" alt=""></div>
+        <div class="gp-title">Calcul en cours…</div>
+        <div class="gp-msg" id="gp-msg">Analyse du terrain</div>
+        <div class="gp-steps">
+          <div class="gp-step active" id="gps-1"><div class="gp-step-dot"></div>Géolocalisation du départ</div>
+          <div class="gp-step" id="gps-2"><div class="gp-step-dot"></div>Recherche des meilleurs segments</div>
+          <div class="gp-step" id="gps-3"><div class="gp-step-dot"></div>Optimisation des boucles</div>
+          <div class="gp-step" id="gps-4"><div class="gp-step-dot"></div>Calcul de l'altimétrie</div>
+          <div class="gp-step" id="gps-5"><div class="gp-step-dot"></div>Construction des itinéraires</div>
+        </div>
+      </div>
+
+      <!-- Unified scrollable body — all params visible at once -->
+      <div class="gen-unified-body" id="gen-body">
+
+        <!-- Section : Départ -->
+        <div class="gen-unified-section">
+          <span class="gen-section-label">Départ</span>
+          <div class="gen-input-row">
+            <input id="input-start" class="gen-input" type="text" placeholder="Ville, lieu ou adresse…" autocomplete="off" autocorrect="off"/>
+            <button class="gen-geo-btn" id="btn-geo" title="Ma position" aria-label="Ma position">📍</button>
+          </div>
+          <div style="margin-top:8px">
+            <input id="input-end" class="gen-input" type="text" placeholder="Arrivée (vide = boucle auto)" autocomplete="off" autocorrect="off"/>
+            <span style="display:block;font-size:11px;color:var(--text3);font-style:italic;margin-top:5px">Laisser vide pour générer une boucle</span>
+          </div>
+        </div>
+
+        <!-- Section : Objectifs -->
+        <div class="gen-unified-section">
+          <span class="gen-section-label">Objectifs</span>
+          <div class="mode-toggle">
+            <button class="mode-btn active" id="mode-dist" onclick="setMode('distance')">Distance</button>
+            <button class="mode-btn" id="mode-pace" onclick="setMode('pace')">Allure + Temps</button>
+          </div>
+          <div class="metric-cards" id="panel-distance">
+            <div class="metric-card">
+              <div class="mc-label">Distance</div>
+              <div class="mc-value-row">
+                <span class="mc-val" id="mc-dist-val">15</span>
+                <span class="mc-unit">km</span>
+              </div>
+              <input type="range" class="mc-range" id="input-distance" min="1" max="100" step="0.5" value="15"
+                oninput="document.getElementById('mc-dist-val').textContent=parseFloat(this.value).toFixed(this.value%1?1:0)"/>
+            </div>
+            <div class="metric-card">
+              <div class="mc-label">D+ cible</div>
+              <div class="mc-value-row">
+                <span class="mc-val" id="mc-elev-val">150</span>
+                <span class="mc-unit">m</span>
+              </div>
+              <input type="range" class="mc-range" id="slider-elev" min="0" max="2000" step="25" value="150"
+                oninput="document.getElementById('mc-elev-val').textContent=this.value"/>
+            </div>
+          </div>
+          <div id="panel-pace" style="display:none">
+            <div class="metric-cards">
+              <div class="metric-card">
+                <div class="mc-label">Allure</div>
+                <div class="mc-value-row">
+                  <span class="mc-val" id="mc-pace-val">6</span>
+                  <span class="mc-unit">min/km</span>
+                </div>
+                <input type="range" class="mc-range" id="input-pace" min="3" max="20" step="0.5" value="6"
+                  oninput="document.getElementById('mc-pace-val').textContent=parseFloat(this.value).toFixed(this.value%1?1:0);calcDistance()"/>
+              </div>
+              <div class="metric-card">
+                <div class="mc-label">Durée</div>
+                <input id="input-duration" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px;color:var(--text);font-size:18px;font-family:'Anton',sans-serif;font-weight:400;outline:none;margin-top:6px;text-align:center" type="text" inputmode="numeric" placeholder="01:30" value="01:30" oninput="calcDistance()"/>
+              </div>
+            </div>
+            <div id="calc-dist-display" style="font-family:'Roboto Mono',monospace;font-size:11px;color:#000;padding:8px 12px;background:var(--accent);border-radius:var(--r-sm);border:1px solid rgba(0,0,0,.12);margin-top:8px">Distance calculée : — km</div>
+          </div>
+        </div>
+
+        <!-- Section : Surface -->
+        <div class="gen-unified-section">
+          <span class="gen-section-label">Surface</span>
+          <div class="terrain-pills" id="terrain-pills-gen">
+            <button class="terrain-pill" onclick="setTerrainPill('road',this)">🛣️ Route</button>
+            <button class="terrain-pill selected" id="terrain-pill-mixed" onclick="setTerrainPill('mixed',this)">🌿 Mixte</button>
+            <button class="terrain-pill" onclick="setTerrainPill('trail',this)">🏔️ Trail</button>
+            <button class="terrain-pill" onclick="setTerrainPill('any',this)">🎲 Libre</button>
+          </div>
+          <div id="trail-info" style="display:none;margin-top:8px;font-size:11px;color:var(--text2);font-family:'Roboto Mono',monospace;padding:8px 12px;background:var(--accent-dim);border-radius:var(--r-sm);border:1px solid rgba(240,251,107,.4)">✓ Trail pur — max 30% asphalte garanti</div>
+        </div>
+
+        <!-- Section : Carte -->
+        <div class="gen-unified-section">
+          <span class="gen-section-label">Carte</span>
+          <div class="map-style-pills" id="map-style-pills-gen">
+            <button class="msp-pill" onclick="setTilePill('osm',this)">🗺 OSM</button>
+            <button class="msp-pill selected" onclick="setTilePill('topo',this)">🗻 Topo</button>
+            <button class="msp-pill" onclick="setTilePill('satellite',this)">🛰 Satellite</button>
+            <button class="msp-pill" onclick="setTilePill('cyclosm',this)">🚴 CyclOSM</button>
+          </div>
+        </div>
+
+      </div><!-- /gen-unified-body -->
+
+      <!-- Sticky footer -->
+      <div class="gen-footer">
+        <button class="gen-btn-next" id="btn-generate" onclick="generateRoutes()">Générer les parcours →</button>
+      </div>
+    </div><!-- /gen-config-panel -->
+
+    <!-- ── DRAW PANEL (in left column, no floating overlay) ── -->
+    <div class="gen-panel" id="gen-draw-panel">
+      <div class="gen-panel-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="rp-back-btn" onclick="switchGenPageMode('generate')" title="Retour génération">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <img src="assets/icons-3d/campus-3D-icon=fist.png" class="panel-icon-3d-sm" alt="">
+          <div>
+            <div class="gen-panel-title">Créer un tracé</div>
+            <div class="gen-panel-sub">Clique sur la carte, importe un GPX, glisse un point pour le modifier</div>
+          </div>
+        </div>
+      </div>
+      <div class="gen-unified-body">
+
+        <div class="gen-unified-section">
+          <span class="gen-section-label">Importer</span>
+          <button class="dmo-btn" style="width:100%" onclick="triggerGPXImport(false)">📥 Importer un GPX à modifier</button>
+          <input type="file" id="gpx-import-input-d" accept=".gpx,application/gpx+xml" style="display:none" onchange="handleGPXImportFile(event,false)"/>
+        </div>
+
+        <div class="gen-unified-section">
+          <span class="gen-section-label">Nom du tracé</span>
+          <input id="draw2-name" class="gen-input" type="text" placeholder="Mon tracé" value="Mon tracé"/>
+        </div>
+
+        <div class="gen-unified-section">
+          <span class="gen-section-label">Surface</span>
+          <div class="terrain-pills" id="terrain-pills-draw">
+            <button class="terrain-pill" onclick="setTerrainPillDraw('road',this)">🛣️ Route</button>
+            <button class="terrain-pill selected" id="draw2-terrain-mixed" onclick="setTerrainPillDraw('mixed',this)">🌿 Mixte</button>
+            <button class="terrain-pill" onclick="setTerrainPillDraw('trail',this)">🏔️ Trail</button>
+          </div>
+          <!-- Hidden select kept for JS compatibility -->
+          <select id="draw2-terrain" style="display:none">
+            <option value="mixed" selected>Mixte</option>
+            <option value="road">Route</option>
+            <option value="trail">Trail</option>
+          </select>
+        </div>
+
+        <div class="gen-unified-section">
+          <span class="gen-section-label">Statistiques en direct</span>
+          <div class="dmo-stats">
+            <div class="dmo-stat"><div class="dmo-stat-val" id="dmo-dist">—</div><div class="dmo-stat-lbl">km</div></div>
+            <div class="dmo-stat"><div class="dmo-stat-val" id="dmo-elev">—</div><div class="dmo-stat-lbl">D+ m</div></div>
+            <div class="dmo-stat"><div class="dmo-stat-val" id="dmo-pts">0</div><div class="dmo-stat-lbl">pts</div></div>
+          </div>
+          <div style="margin-top:10px;background:var(--surface2);border-radius:var(--r-sm);padding:9px 12px;text-align:center">
+            <div class="dmo-hint" id="dmo-hint">Clique sur la carte pour commencer</div>
+          </div>
+        </div>
+
+        <div class="gen-unified-section">
+          <div style="display:flex;gap:7px;margin-bottom:8px">
+            <button class="dmo-btn" style="flex:1" onclick="drawUndo()">↩ Annuler</button>
+            <button class="dmo-btn danger" style="flex:1" onclick="drawClear()">✕ Effacer</button>
+          </div>
+          <button class="gen-btn-next" style="width:100%" onclick="exitMapDrawFinish()">✓ Terminer le tracé</button>
+        </div>
+
+        <div id="draw2-result" style="margin-top:4px"></div>
+
+      </div>
+    </div><!-- /gen-draw-panel -->
+
+    <!-- ── RESULTS PANEL (slides in from right) ── -->
+    <div id="results-panel">
+      <div class="rp-header">
+        <button class="rp-back-btn" onclick="slideBackToConfig()" title="Modifier les critères">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <img src="assets/icons-3d/campus-3D-icon=flag.png" class="panel-icon-3d-sm" alt="">
+        <div>
+          <div class="rp-title">Parcours générés</div>
+          <div class="rp-subtitle" id="rp-subtitle">— résultats</div>
+        </div>
+      </div>
+      <div class="rp-body">
+        <div class="rp-cards" id="rp-cards-list"></div>
+      </div>
+    </div>
+
+    <!-- ── MAP SIDE ── -->
+    <div class="gen-map-panel">
+      <div id="map-container">
+        <div id="map"></div>
+
+        <!-- Map loading overlay -->
+        <div id="map-loading-overlay">
+          <div class="mlo-spinner"></div>
+          <div id="mlo-msg">Calcul en cours…</div>
+        </div>
+
+        <!-- Bouton "Voir résultats" -->
+        <button id="btn-show-results" onclick="slideToResults()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+          Voir les parcours
+        </button>
+
+        <!-- Route overlay pills -->
+        <div id="routes-map-overlay"></div>
+
+        <!-- Map stats (top-right) -->
+        <div class="map-overlay-tr" id="map-overlay">
+          <div class="map-pill accent" id="map-stat-dist" style="display:none">— km</div>
+          <div class="map-pill" id="map-stat-elev" style="display:none">D+ — m</div>
+        </div>
+
+        <!-- Floating toolbar (bottom-right) -->
+        <div class="map-float-toolbar">
+          <button class="mft-btn" onclick="if(state.map)state.map.zoomIn()" title="Zoom +">+</button>
+          <button class="mft-btn" onclick="if(state.map)state.map.zoomOut()" title="Zoom −">−</button>
+          <button class="mft-btn" onclick="geolocate('main')" title="Ma position">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          </button>
+          <div class="mft-sep"></div>
+          <button class="mft-btn" id="mft-undo" onclick="drawUndo()" title="Annuler dernier point" style="display:none">↩</button>
+          <button class="mft-btn danger" id="mft-clear" onclick="if(confirm('Effacer le tracé ?'))drawClear()" title="Effacer" style="display:none">✕</button>
+        </div>
+      </div>
+
+      <!-- Elevation panel (collapsible, below map) -->
+      <div class="elev-panel" id="elev-panel">
+        <div class="elev-panel-toggle" onclick="toggleElevPanel()">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" id="elev-chevron"><polyline points="6 9 12 15 18 9"/></svg>
+          Profil altimétrique
+        </div>
+        <div class="elev-panel-canvas">
+          <canvas id="elev-panel-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Hidden legacy strip (JS writes result cards here, hidden) -->
+      <div class="results-strip" id="results-strip" style="display:none">
+        <div class="results-cards" id="results-section"></div>
+      </div>
+
+      <div id="status-bar">
+        <div class="status-dot" id="status-dot"></div>
+        <span id="status-text">Prêt</span>
+        <div class="status-right">
+          <span>BRouter · Leaflet 1.9.4</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /panel-slide-wrap -->
+</div><!-- /page-generate -->
+
+    <!-- ══ MY ROUTES PAGE ══ -->
+    <div class="page" id="page-routes">
+      <div class="routes-header">
+        <div class="routes-title">📁 Mes parcours</div>
+        <div class="routes-sub">Tes itinéraires sauvegardés</div>
+        <div class="routes-actions">
+          <button class="cta-primary" style="font-size:13px;padding:11px 20px" onclick="navigateTo('generate')">⚡ Nouveau parcours</button>
+        </div>
+      </div>
+      <div class="routes-filter">
+        <button class="rf-tab active" onclick="filterRoutes('all',this)">Tous</button>
+        <button class="rf-tab" onclick="filterRoutes('fav',this)">⭐ Favoris</button>
+        <button class="rf-tab" onclick="filterRoutes('trail',this)">🏔️ Trail</button>
+        <button class="rf-tab" onclick="filterRoutes('road',this)">🛣️ Route</button>
+        <button class="rf-tab" onclick="filterRoutes('mixed',this)">🌿 Mixte</button>
+      </div>
+      <div class="routes-grid" id="saved-list"></div>
+    </div><!-- /page-routes -->
+
+    <!-- ══ EXPLORER PAGE ══ -->
+    <div class="page" id="page-explorer">
+      <div class="explorer-sidebar">
+        <div class="explorer-header">
+          <div class="explorer-title">🧭 Explorer</div>
+          <div class="explorer-sub">Sentiers balisés et parcours de la communauté</div>
+        </div>
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="switchExplorerTab('trails',this)">🥾 Sentiers OSM</button>
+          <button class="filter-tab" onclick="switchExplorerTab('community',this)">🌍 Communauté</button>
+        </div>
+        <div class="explorer-body">
+          <!-- Sentiers tab -->
+          <div id="explorer-trails-tab">
+            <button class="gen-btn-next" style="width:100%;margin-bottom:14px;font-size:13px;padding:11px;min-height:44px" onclick="loadExistingTrails()">🔍 Rechercher des sentiers nearby</button>
+            <div id="existing-trails-list"></div>
+          </div>
+          <!-- Community tab -->
+          <div id="explorer-community-tab" style="display:none">
+            <button class="gen-btn-next" style="width:100%;margin-bottom:14px;font-size:13px;padding:11px;min-height:44px;background:var(--surface2);color:var(--text2);border:1px solid var(--border2)" onclick="loadCommunityRoutes()">🌍 Charger les parcours</button>
+            <div id="community-routes-list"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Map side for explorer -->
+      <div style="flex:1;position:relative;overflow:hidden">
+        <div id="map-explorer" style="width:100%;height:100%"></div>
+        <div class="map-overlay-tr" style="top:14px;right:14px;z-index:1000">
+          <div class="map-pill">Explorer</div>
+        </div>
+      </div>
+    </div><!-- /page-explorer -->
+
+  </div><!-- /app-body -->
+</div><!-- /app -->
+
+<!-- ════════ MOBILE PAGES ════════ -->
+<div id="mobile-pages" class="hidden" data-active="map">
+  <!-- Page 0 : Carte -->
+  <div class="mobile-page" data-page="map">
+    <div id="map-mobile"></div>
+    <!-- Bottom sheet generate -->
+    <div id="m-generate-sheet" class="collapsed">
+      <button class="sheet-handle" id="sheet-handle-tap"
+        onclick="toggleSheet()"
+        ontouchend="event.preventDefault();toggleSheet()"
+        style="width:100%;background:none;border:none;padding:0">
+        <div class="sheet-handle-bar"></div>
+        <div class="sheet-peek-row">
+          <span class="sheet-peek-title">⚡ Générer</span>
+          <span class="sheet-peek-hint" id="peek-summary">Appuie pour ouvrir</span>
+        </div>
+      </button>
+      <div class="sheet-body" id="sheet-body">
+        <!-- Style carte -->
+        <div style="margin-bottom:14px">
+          <label style="font-family:'Roboto Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:6px">Style de carte</label>
+          <select class="map-style-select" onchange="setTileFromSelect(this.value)">
+            <option value="osm">🗺 OpenStreetMap</option><option value="topo" selected>🗻 Topographique</option>
+            <option value="satellite">🛰 Satellite</option><option value="cyclosm">🚴 CyclOSM</option>
+          </select>
+        </div>
+        <!-- Départ -->
+        <div style="margin-bottom:10px">
+          <label style="font-family:'Roboto Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:6px">Départ</label>
+          <div style="display:flex;gap:8px">
+            <input id="m-input-start" class="gen-input" type="text" placeholder="Lieu ou GPS…" autocomplete="off" style="flex:1"/>
+            <button class="gen-geo-btn" id="m-btn-geo" title="Ma position" aria-label="Ma position">📍</button>
+          </div>
+        </div>
+        <div style="margin-bottom:10px">
+          <label style="font-family:'Roboto Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:6px">Arrivée <span style="color:var(--text3)">(optionnel)</span></label>
+          <input id="m-input-end" class="gen-input" type="text" placeholder="Destination…" autocomplete="off"/>
+        </div>
+        <!-- Mode toggle -->
+        <div class="mode-toggle" style="margin-bottom:10px">
+          <button class="mode-btn active" id="m-mode-dist" onclick="mSetMode('distance')">Distance</button>
+          <button class="mode-btn" id="m-mode-pace" onclick="mSetMode('pace')">Allure + Temps</button>
+        </div>
+        <!-- Panel Distance -->
+        <div id="m-panel-distance">
+          <div class="metric-cards" style="margin-bottom:12px">
+            <div class="metric-card">
+              <div class="mc-label">Distance</div>
+              <div class="mc-value-row"><span class="mc-val" id="m-dist-val">15</span><span class="mc-unit">km</span></div>
+              <input type="range" class="mc-range" id="m-input-distance" min="1" max="100" step="0.5" value="15"
+                oninput="document.getElementById('m-dist-val').textContent=parseFloat(this.value).toFixed(this.value%1?1:0)"/>
+            </div>
+            <div class="metric-card">
+              <div class="mc-label">D+ cible</div>
+              <div class="mc-value-row"><span class="mc-val" id="m-elev-val">150</span><span class="mc-unit">m</span></div>
+              <input type="range" class="mc-range" id="m-slider-elev" min="0" max="2000" step="25" value="150"
+                oninput="document.getElementById('m-elev-val').textContent=this.value"/>
+            </div>
+          </div>
+        </div>
+        <!-- Panel Allure + Temps -->
+        <div id="m-panel-pace" style="display:none;margin-bottom:12px">
+          <div class="metric-cards">
+            <div class="metric-card">
+              <div class="mc-label">Allure</div>
+              <div class="mc-value-row"><span class="mc-val" id="m-mc-pace-val">6</span><span class="mc-unit">min/km</span></div>
+              <input type="range" class="mc-range" id="m-input-pace" min="3" max="20" step="0.5" value="6"
+                oninput="document.getElementById('m-mc-pace-val').textContent=parseFloat(this.value).toFixed(this.value%1?1:0);mCalcDistance()"/>
+            </div>
+            <div class="metric-card">
+              <div class="mc-label">Dur&#233;e</div>
+              <input id="m-input-duration" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px;color:var(--text);font-size:18px;font-family:'Anton',sans-serif;font-weight:400;outline:none;margin-top:6px;text-align:center" type="text" inputmode="numeric" placeholder="01:30" value="01:30" oninput="mCalcDistance()"/>
+            </div>
+          </div>
+          <div id="m-calc-dist-display" style="font-family:'Roboto Mono',monospace;font-size:11px;color:#000;padding:8px 12px;background:var(--accent);border-radius:var(--r-sm);border:1px solid rgba(0,0,0,.12);margin-top:8px">Distance calcul&#233;e : &#8212; km</div>
+          <div class="metric-card" style="margin-top:8px">
+            <div class="mc-label">D+ cible</div>
+            <div class="mc-value-row"><span class="mc-val" id="m-elev-val-pace">150</span><span class="mc-unit">m</span></div>
+            <input type="range" class="mc-range" id="m-slider-elev-pace" min="0" max="2000" step="25" value="150"
+              oninput="document.getElementById('m-elev-val-pace').textContent=this.value"/>
+          </div>
+        </div>
+        <!-- Terrain -->
+        <div style="margin-bottom:14px">
+          <label style="font-family:'Roboto Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:8px">Terrain</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px">
+            <div class="terrain-card" style="padding:12px 8px;flex-direction:column;gap:4px;text-align:center" onclick="mSetTerrain('road',this)">
+              <span style="font-size:20px">🛣️</span><span style="font-size:11px;color:var(--text2)">Route</span>
+            </div>
+            <div class="terrain-card selected" id="m-terrain-mixed" style="padding:12px 8px;flex-direction:column;gap:4px;text-align:center" onclick="mSetTerrain('mixed',this)">
+              <span style="font-size:20px">🌿</span><span style="font-size:11px;color:var(--text2)">Mixte</span>
+            </div>
+            <div class="terrain-card" style="padding:12px 8px;flex-direction:column;gap:4px;text-align:center" onclick="mSetTerrain('trail',this)">
+              <span style="font-size:20px">🏔️</span><span style="font-size:11px;color:var(--text2)">Trail</span>
+            </div>
+          </div>
+        </div>
+        <!-- Generate btn -->
+        <button class="gen-btn-next" id="btn-generate-m" onclick="generateRoutesMobile()" style="width:100%">⚡ Générer les parcours</button>
+        <div id="mobile-results-section" style="margin-top:12px"></div>
+      </div>
+    </div>
+    <div id="mobile-route-pills"></div>
+  </div>
+
+  <!-- Page 1 : Créer -->
+  <div class="mobile-page" data-page="creer">
+    <div class="mobile-page-content">
+      <div class="mobile-page-title">✏️ Créer</div>
+      <p style="font-size:13px;color:var(--text3);margin-bottom:16px;line-height:1.6">Va sur la carte et appuie pour poser des points, ou importe un fichier GPX à modifier. Glisse un point pour déplacer le tracé, tape dessus pour le supprimer.</p>
+      <div style="margin-bottom:12px">
+        <button class="draw-btn" style="width:100%" onclick="triggerGPXImport(true)">📥 Importer un GPX à modifier</button>
+        <input type="file" id="gpx-import-input-m" accept=".gpx,application/gpx+xml" style="display:none" onchange="handleGPXImportFile(event,true)"/>
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="font-family:'Roboto Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:6px">Nom</label>
+        <input id="m-draw-route-name" class="gen-input" type="text" placeholder="Mon parcours" value="Mon parcours"/>
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="font-family:'Roboto Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:6px">Terrain</label>
+        <select id="m-draw-terrain" class="draw-select"><option value="mixed">🌿 Mixte</option><option value="road">🛣️ Route</option><option value="trail">🏔️ Trail</option></select>
+      </div>
+      <div class="draw-stats-bar" id="m-draw-stats-bar">
+        <div class="dsb-item"><div class="dsb-label">Distance</div><div class="dsb-val" id="m-dsb-dist">—</div></div>
+        <div class="dsb-item"><div class="dsb-label">D+</div><div class="dsb-val" id="m-dsb-elev">—</div></div>
+      </div>
+      <div class="draw-btn-row" style="margin-bottom:8px">
+        <button class="draw-btn primary" onclick="startDrawModeMobile()">✏️ Commencer</button>
+        <button class="draw-btn" onclick="drawUndo()">↩</button>
+      </div>
+      <div class="draw-btn-row">
+        <button class="draw-btn" style="background:var(--accent);color:var(--on-accent);border-color:rgba(0,0,0,.2)" onclick="drawFinishMobile()">✓ Terminer</button>
+        <button class="draw-btn danger" onclick="drawClear()">✕</button>
+      </div>
+      <div id="m-draw-result" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- Page 2 : Parcours -->
+  <div class="mobile-page" data-page="parcours">
+    <div class="mobile-page-content">
+      <div class="mobile-page-title">📁 Mes parcours</div>
+      <div id="mobile-saved-list"></div>
+    </div>
+  </div>
+
+  <!-- Page 3 : Explorer -->
+  <div class="mobile-page" data-page="explorer">
+    <div class="mobile-page-content">
+      <div class="mobile-page-title">🧭 Explorer</div>
+      <div style="display:flex;gap:6px;margin-bottom:14px">
+        <button class="filter-tab active" id="m-exp-tab-trails" onclick="mSwitchExplorerTab('trails')">🥾 Sentiers</button>
+        <button class="filter-tab" id="m-exp-tab-community" onclick="mSwitchExplorerTab('community')">🌍 Communauté</button>
+      </div>
+      <div id="m-explorer-trails">
+        <button class="gen-btn-next" style="width:100%;margin-bottom:12px;font-size:13px;padding:11px;min-height:44px" onclick="loadExistingTrails()">🔍 Rechercher des sentiers</button>
+        <div id="mobile-trails-list"></div>
+      </div>
+      <div id="m-explorer-community" style="display:none">
+        <button class="gen-btn-next" style="width:100%;margin-bottom:12px;font-size:13px;padding:11px;min-height:44px;background:var(--surface2);color:var(--text2);border:1px solid var(--border2)" onclick="loadCommunityRoutes()">🌍 Voir les parcours</button>
+        <div id="mobile-community-list"></div>
+      </div>
+    </div>
+  </div>
+</div><!-- /mobile-pages -->
+<script src="app.js"></script>
+</body>
+</html>

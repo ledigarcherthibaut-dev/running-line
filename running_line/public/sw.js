@@ -1,9 +1,11 @@
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const SHELL_CACHE   = 'shell-' + CACHE_VERSION;
 const ROUTE_CACHE   = 'routes-' + CACHE_VERSION;
 
 const SHELL_ASSETS = [
-  '/',
+  '/app.html',
+  '/styles.css',
+  '/app.js',
   '/manifest.json',
   '/assets/fonts/Anton-Regular.ttf',
   '/assets/fonts/Roboto-VariableFont_wdthwght.ttf',
