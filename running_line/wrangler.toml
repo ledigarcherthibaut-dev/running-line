@@ -3,7 +3,7 @@ compatibility_date = "2024-01-01"
 main = "src/worker.js"
 
 [vars]
-PUBLIC_BASE_URL = "https://running-line.ledigarcher-thibaut.workers.dev"
+PUBLIC_BASE_URL = "https://running-line.fr"
 SUPABASE_URL = "https://zkabmvyiiexuxspywqyi.supabase.co"
 SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InprYWJtdnlpaWV4dXhzcHl3cXlpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwNTkyMDksImV4cCI6MjA5NTYzNTIwOX0.Kgt9auROJpaHsWdZP4Mgr_MPPQTnYuJ0mlLuDDmM01Q"
 # GARMIN_CLIENT_ID est aussi une var publique (voir Start Guide : "can be considered public information")

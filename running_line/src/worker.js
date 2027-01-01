@@ -12,7 +12,7 @@
    - SUPABASE_URL              (var)
    - SUPABASE_ANON_KEY         (var, public — sert à vérifier le JWT utilisateur)
    - SUPABASE_SERVICE_ROLE_KEY (secret — bypass RLS pour écrire les tokens Garmin)
-   - PUBLIC_BASE_URL           (var, ex: https://running-line.ledigarcher-thibaut.workers.dev)
+   - PUBLIC_BASE_URL           (var, ex: https://running-line.fr)
 */
 
 const GARMIN_AUTHORIZE_URL = 'https://connect.garmin.com/oauth2Confirm';
