@@ -1,0 +1,281 @@
+/* ══════════════════════════════════════════════════
+   Worker Running Line — routes API + assets statiques
+   ══════════════════════════════════════════════════
+   Toute la logique Garmin (OAuth2 PKCE) doit tourner ici, côté serveur :
+   le client_secret ne doit jamais apparaître côté navigateur (voir
+   OAuth2PKCE_2.0.pdf fourni par Garmin). Tout le reste (HTML/CSS/JS/assets)
+   continue d'être servi tel quel via le binding ASSETS.
+
+   Variables d'environnement attendues (wrangler.toml / wrangler secret) :
+   - GARMIN_CLIENT_ID          (var, public)
+   - GARMIN_CLIENT_SECRET      (secret)
+   - SUPABASE_URL              (var)
+   - SUPABASE_ANON_KEY         (var, public — sert à vérifier le JWT utilisateur)
+   - SUPABASE_SERVICE_ROLE_KEY (secret — bypass RLS pour écrire les tokens Garmin)
+   - PUBLIC_BASE_URL           (var, ex: https://running-line.ledigarcher-thibaut.workers.dev)
+*/
+
+const GARMIN_AUTHORIZE_URL = 'https://connect.garmin.com/oauth2Confirm';
+const GARMIN_TOKEN_URL     = 'https://diauth.garmin.com/di-oauth2-service/oauth/token';
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    try {
+      if (url.pathname === '/api/garmin/start' && request.method === 'GET') {
+        return await handleStart(request, url, env);
+      }
+      if (url.pathname === '/api/garmin/callback' && request.method === 'GET') {
+        return await handleCallback(url, env);
+      }
+      if (url.pathname === '/api/garmin/disconnect' && request.method === 'POST') {
+        return await handleDisconnect(request, env);
+      }
+      if (url.pathname === '/api/garmin/webhook/deregistration' && request.method === 'POST') {
+        return await handleDeregistration(request, env);
+      }
+      if (url.pathname === '/api/garmin/webhook/permissions' && request.method === 'POST') {
+        return await handlePermissionsChange(request, env);
+      }
+    } catch (err) {
+      console.error('garmin route error', err);
+      return new Response('Internal error', { status: 500 });
+    }
+
+    /* Tout le reste = fichiers statiques (app.html, styles.css, app.js, index.html, etc.) */
+    return env.ASSETS.fetch(request);
+  }
+};
+
+/* ── Helpers PKCE ── */
+
+function base64url(bytes) {
+  let str = '';
+  for (const b of bytes) str += String.fromCharCode(b);
+  return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function randomString(len) {
+  const bytes = new Uint8Array(len);
+  crypto.getRandomValues(bytes);
+  return base64url(bytes).slice(0, len);
+}
+
+async function sha256Base64url(input) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+  return base64url(new Uint8Array(digest));
+}
+
+/* ── Auth : identifie l'utilisateur Running Line à partir de son JWT Supabase ── */
+
+async function getSupabaseUser(request, env) {
+  const authHeader = request.headers.get('Authorization') || '';
+  const token = authHeader.replace(/^Bearer\s+/i, '');
+  if (!token) return null;
+
+  const res = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
+    headers: { Authorization: `Bearer ${token}`, apikey: env.SUPABASE_ANON_KEY }
+  });
+  if (!res.ok) return null;
+  return res.json(); // { id, email, ... }
+}
+
+/* ── STEP 1 : démarre le flow OAuth2 PKCE ── */
+
+async function handleStart(request, url, env) {
+  const user = await getSupabaseUser(request, env);
+  if (!user) return new Response('Unauthorized', { status: 401 });
+
+  const codeVerifier = randomString(64);
+  const codeChallenge = await sha256Base64url(codeVerifier);
+  const state = randomString(32);
+
+  const upsert = await fetch(`${env.SUPABASE_URL}/rest/v1/garmin_oauth_state`, {
+    method: 'POST',
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal'
+    },
+    body: JSON.stringify({ state, user_id: user.id, code_verifier: codeVerifier })
+  });
+  if (!upsert.ok) {
+    console.error('failed to store oauth state', await upsert.text());
+    return new Response('Failed to start Garmin connection', { status: 502 });
+  }
+
+  const redirectUri = `${env.PUBLIC_BASE_URL}/api/garmin/callback`;
+  const authorizeUrl = new URL(GARMIN_AUTHORIZE_URL);
+  authorizeUrl.searchParams.set('response_type', 'code');
+  authorizeUrl.searchParams.set('client_id', env.GARMIN_CLIENT_ID);
+  authorizeUrl.searchParams.set('code_challenge', codeChallenge);
+  authorizeUrl.searchParams.set('code_challenge_method', 'S256');
+  authorizeUrl.searchParams.set('redirect_uri', redirectUri);
+  authorizeUrl.searchParams.set('state', state);
+
+  return Response.redirect(authorizeUrl.toString(), 302);
+}
+
+/* ── STEP 2 : callback Garmin -> échange code contre token ── */
+
+async function handleCallback(url, env) {
+  const code = url.searchParams.get('code');
+  const state = url.searchParams.get('state');
+  if (!code || !state) return new Response('Missing code or state', { status: 400 });
+
+  const stateRes = await fetch(
+    `${env.SUPABASE_URL}/rest/v1/garmin_oauth_state?state=eq.${encodeURIComponent(state)}&select=*`,
+    {
+      headers: {
+        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`
+      }
+    }
+  );
+  const rows = await stateRes.json();
+  const stateRow = rows && rows[0];
+  if (!stateRow) return new Response('Unknown or expired state', { status: 400 });
+
+  const redirectUri = `${env.PUBLIC_BASE_URL}/api/garmin/callback`;
+  const basicAuth = btoa(`${env.GARMIN_CLIENT_ID}:${env.GARMIN_CLIENT_SECRET}`);
+
+  const tokenRes = await fetch(GARMIN_TOKEN_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${basicAuth}`,
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: new URLSearchParams({
+      grant_type: 'authorization_code',
+      client_id: env.GARMIN_CLIENT_ID,
+      client_secret: env.GARMIN_CLIENT_SECRET,
+      code,
+      code_verifier: stateRow.code_verifier,
+      redirect_uri: redirectUri
+    })
+  });
+
+  if (!tokenRes.ok) {
+    console.error('garmin token exchange failed', await tokenRes.text());
+    return Response.redirect(`${env.PUBLIC_BASE_URL}/app.html#garmin-error`, 302);
+  }
+  const token = await tokenRes.json();
+
+  const idRes = await fetch('https://apis.garmin.com/partner-gateway/rest/user/id', {
+    headers: { Authorization: `Bearer ${token.access_token}` }
+  });
+  const { userId: garminUserId } = await idRes.json();
+
+  const now = Date.now();
+  const expiresAt = new Date(now + token.expires_in * 1000).toISOString();
+  const refreshExpiresAt = new Date(now + token.refresh_token_expires_in * 1000).toISOString();
+
+  await fetch(`${env.SUPABASE_URL}/rest/v1/garmin_connections`, {
+    method: 'POST',
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates,return=minimal'
+    },
+    body: JSON.stringify({
+      user_id: stateRow.user_id,
+      garmin_user_id: garminUserId,
+      access_token: token.access_token,
+      refresh_token: token.refresh_token,
+      scope: token.scope,
+      expires_at: expiresAt,
+      refresh_token_expires_at: refreshExpiresAt,
+      updated_at: new Date(now).toISOString()
+    })
+  });
+
+  await fetch(`${env.SUPABASE_URL}/rest/v1/garmin_oauth_state?state=eq.${encodeURIComponent(state)}`, {
+    method: 'DELETE',
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`
+    }
+  });
+
+  return Response.redirect(`${env.PUBLIC_BASE_URL}/app.html#garmin-connected`, 302);
+}
+
+/* ── Déconnexion volontaire (bouton côté app) ── */
+
+async function handleDisconnect(request, env) {
+  const user = await getSupabaseUser(request, env);
+  if (!user) return new Response('Unauthorized', { status: 401 });
+
+  const connRes = await fetch(
+    `${env.SUPABASE_URL}/rest/v1/garmin_connections?user_id=eq.${user.id}&select=access_token`,
+    {
+      headers: {
+        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`
+      }
+    }
+  );
+  const rows = await connRes.json();
+  const accessToken = rows && rows[0] && rows[0].access_token;
+
+  if (accessToken) {
+    await fetch('https://apis.garmin.com/partner-gateway/rest/user/registration', {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${accessToken}` }
+    });
+  }
+
+  await fetch(`${env.SUPABASE_URL}/rest/v1/garmin_connections?user_id=eq.${user.id}`, {
+    method: 'DELETE',
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`
+    }
+  });
+
+  return new Response(null, { status: 204 });
+}
+
+/* ── Notifications PUSH Garmin : désinscription / changement de permissions ── */
+
+async function handleDeregistration(request, env) {
+  const body = await request.json();
+  const ids = (body.deregistrations || []).map(d => d.userId);
+  for (const garminUserId of ids) {
+    await fetch(
+      `${env.SUPABASE_URL}/rest/v1/garmin_connections?garmin_user_id=eq.${encodeURIComponent(garminUserId)}`,
+      {
+        method: 'DELETE',
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`
+        }
+      }
+    );
+  }
+  return new Response(null, { status: 200 });
+}
+
+async function handlePermissionsChange(request, env) {
+  const body = await request.json();
+  const changes = body.userPermissionsChange || [];
+  for (const change of changes) {
+    await fetch(
+      `${env.SUPABASE_URL}/rest/v1/garmin_connections?garmin_user_id=eq.${encodeURIComponent(change.userId)}`,
+      {
+        method: 'PATCH',
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify({ scope: change.permissions.join(' '), updated_at: new Date().toISOString() })
+      }
+    );
+  }
+  return new Response(null, { status: 200 });
+}
