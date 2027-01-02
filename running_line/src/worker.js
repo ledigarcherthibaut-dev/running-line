@@ -135,7 +135,7 @@ async function handleStart(request, url, env) {
 async function handleCallback(url, env) {
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state');
-  if (!code || !state) return new Response('Missing code or state', { status: 400 });
+  if (!code || !state) return Response.redirect(`${env.PUBLIC_BASE_URL}/app#garmin-error`, 302);
 
   const stateRes = await fetch(
     `${env.SUPABASE_URL}/rest/v1/garmin_oauth_state?state=eq.${encodeURIComponent(state)}&select=*`,
@@ -148,7 +148,7 @@ async function handleCallback(url, env) {
   );
   const rows = await stateRes.json();
   const stateRow = rows && rows[0];
-  if (!stateRow) return new Response('Unknown or expired state', { status: 400 });
+  if (!stateRow) return Response.redirect(`${env.PUBLIC_BASE_URL}/app#garmin-error`, 302);
 
   const redirectUri = `${env.PUBLIC_BASE_URL}/api/garmin/callback`;
   const basicAuth = btoa(`${env.GARMIN_CLIENT_ID}:${env.GARMIN_CLIENT_SECRET}`);

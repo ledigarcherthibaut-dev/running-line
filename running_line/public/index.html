@@ -67,7 +67,6 @@ nav .wrap { display: flex; align-items: center; justify-content: space-between; 
 
 /* ── HERO ── */
 .hero { position: relative; overflow: hidden; padding: 92px 0 60px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), 0 100%); }
-.giant-zig { position: absolute; top: 16%; left: -5%; width: 110%; opacity: .06; pointer-events: none; z-index: 0; }
 .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
 @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; text-align: center; } .hero-card { margin: 0 auto; max-width: 420px; } }
 .eyebrow { font-family: 'Roboto Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-deep); background: rgba(175,196,19,.14); display: inline-block; padding: 6px 13px; border-radius: var(--r-full); margin-bottom: 20px; }
@@ -223,9 +222,6 @@ footer a:hover { color: var(--text2); }
 </nav>
 
 <section class="hero">
-  <svg class="giant-zig" viewBox="0 0 1200 300" preserveAspectRatio="none">
-    <polyline points="0,220 120,60 260,180 400,20 540,160 680,40 820,200 960,70 1100,190 1200,100" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
   <div class="wrap">
     <div>
       <div class="eyebrow">Générateur de parcours</div>

@@ -416,12 +416,14 @@ function selectChoice(g, v, btn) {
 function updateDots(s) {
   document.querySelectorAll('#ob-dots .dot').forEach((d, i) => d.classList.toggle('active', i < s));
 }
+const OB_STEPS_TOTAL = 4;
 function obNext(s) {
   const k = s === 1 ? 'level' : s === 2 ? 'terrain' : 'dist';
   if (!obChoices[k]) { showToast('Fais un choix', true); return; }
   document.getElementById('ob-step-' + s).classList.remove('active');
   document.getElementById('ob-step-' + (s + 1)).classList.add('active');
   updateDots(s + 1);
+  if (s === 3) obSaveProfileSoFar();
 }
 function obPrev(s) {
   document.getElementById('ob-step-' + s).classList.remove('active');
@@ -432,15 +434,19 @@ function obSkip(s) {
   if (s === 1 && !obChoices.level)   obChoices.level   = 'intermediate';
   if (s === 2 && !obChoices.terrain) obChoices.terrain = 'mixed';
   if (s === 3 && !obChoices.dist)    obChoices.dist    = '10';
-  if (s < 3) {
+  if (s < OB_STEPS_TOTAL) {
     document.getElementById('ob-step-' + s).classList.remove('active');
     document.getElementById('ob-step-' + (s + 1)).classList.add('active');
     updateDots(s + 1);
+    if (s === 3) obSaveProfileSoFar();
   } else {
     finishOnboarding();
   }
 }
-async function finishOnboarding() {
+/* Sauvegarde le profil dès la fin des 3 premières étapes, pour que le
+   profil existe déjà si l'utilisateur part se connecter à Garmin (étape 4)
+   et revient via une redirection OAuth en plein milieu de l'onboarding. */
+async function obSaveProfileSoFar() {
   if (!obChoices.level)   obChoices.level   = 'intermediate';
   if (!obChoices.terrain) obChoices.terrain = 'mixed';
   if (!obChoices.dist)    obChoices.dist    = '10';
@@ -450,6 +456,13 @@ async function finishOnboarding() {
   ['input-distance', 'm-input-distance'].forEach(id => {
     const el = document.getElementById(id); if (el) el.value = obChoices.dist;
   });
+}
+async function obConnectGarmin() {
+  await obSaveProfileSoFar();
+  await garminConnect();
+}
+async function finishOnboarding() {
+  await obSaveProfileSoFar();
   await fetchSavedRoutes();
   showApp();
   updateUserBtn();
