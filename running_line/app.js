@@ -682,7 +682,7 @@ function buildSavedHTML(filter = 'all') {
   if (!routes.length) {
     return `<div class="saved-empty">
       <span class="empty-icon">
-        <img src="assets/icons-3d/flag.gif" style="width:56px;height:56px;object-fit:contain;opacity:.85" alt="">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 8,9 12,13 16,6 21,11" stroke-dasharray="3 4"/></svg>
       </span>
       <h3>Aucun parcours ici</h3>
       <p>Génère un parcours et sauvegarde-le pour le retrouver ici.</p>
@@ -2261,7 +2261,7 @@ async function generateRoutes() {
           : 'Aucun parcours généré — modifie les critères et réessaie.';
         showToast(emptyMsg, true, 6000);
         const empEl = `<div class="saved-empty" style="padding:24px 16px">
-          <span class="empty-icon"><img src="assets/icons-3d/flag.gif" style="width:48px;height:48px;object-fit:contain;opacity:.75" alt=""></span>
+          <span class="empty-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 8,9 12,13 16,6 21,11" stroke-dasharray="3 4"/></svg></span>
           <h3>Aucun parcours trouvé</h3>
           <p style="font-size:13px">${escapeHtml(emptyMsg)}</p>
           <button class="btn-secondary" style="margin-top:12px;font-size:12px" onclick="slideBackToConfig()">← Modifier les critères</button>

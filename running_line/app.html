@@ -18,7 +18,6 @@
 <meta property="og:title" content="Running Line"/>
 <meta property="og:description" content="Génère des boucles de course et trail sur mesure en quelques secondes."/>
 <meta property="og:type" content="website"/>
-<meta property="og:image" content="/assets/icons-3d/flag.gif"/>
 <meta name="theme-color" content="#F0FB6B"/>
 <link rel="manifest" href="/manifest.json"/>
 <link rel="preconnect" href="https://unpkg.com"/>
@@ -384,28 +383,28 @@
                 <button class="cta-secondary" onclick="navigateTo('explorer')">🧭 Explorer autour de moi</button>
               </div>
             </div>
-            <img src="assets/icons-3d/trophy.gif" class="hero-icon-3d" alt="" aria-hidden="true">
+            <svg class="hero-icon-3d" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-opacity=".12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2,17 7,9 11,13 15,6 19,11 22,8"/></svg>
           </div>
 
           <div class="home-stats">
             <div class="stat-card">
-              <div class="stat-card-icon"><img src="assets/icons-3d/campus-3D-icon=fire.png" style="width:32px;height:32px;object-fit:contain" alt=""></div>
+              <div class="stat-card-icon distance"><svg width="18" height="18" viewBox="0 0 24 24"><polyline points="3,17 8,9 12,13 16,6 21,11"/></svg></div>
               <div class="stat-card-val" id="stat-km">0 <span>km</span></div>
               <div class="stat-card-label">Distance totale</div>
               <div class="stat-card-delta">↑ ce mois</div>
             </div>
             <div class="stat-card">
-              <div class="stat-card-icon"><img src="assets/icons-3d/campus-3D-icon=sablier.png" style="width:32px;height:32px;object-fit:contain" alt=""></div>
+              <div class="stat-card-icon elevation"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3 20l6-10 4 5 3-7 5 12z"/></svg></div>
               <div class="stat-card-val" id="stat-dp">0 <span>m</span></div>
               <div class="stat-card-label">Dénivelé cumulé</div>
             </div>
             <div class="stat-card">
-              <div class="stat-card-icon"><img src="assets/icons-3d/campus-3D-icon=flag.png" style="width:32px;height:32px;object-fit:contain" alt=""></div>
+              <div class="stat-card-icon routes"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 3v18l7-4 7 4V3H5z"/></svg></div>
               <div class="stat-card-val" id="stat-routes">0</div>
               <div class="stat-card-label">Parcours créés</div>
             </div>
             <div class="stat-card">
-              <div class="stat-card-icon"><img src="assets/icons-3d/campus-3D-icon=coeur.png" style="width:32px;height:32px;object-fit:contain" alt=""></div>
+              <div class="stat-card-icon favs"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 21s-7-4.35-10-9C.5 8 2 4 6 4c2 0 4 1.5 6 4.5C14 5.5 16 4 18 4c4 0 5.5 4 4 8-3 4.65-10 9-10 9z"/></svg></div>
               <div class="stat-card-val" id="stat-favs">0</div>
               <div class="stat-card-label">Favoris</div>
             </div>
@@ -431,7 +430,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
             <div>
-              <div class="gen-panel-title" style="display:flex;align-items:center;gap:8px"><img src="assets/icons-3d/campus-3D-icon=Bolt.png" style="width:24px;height:24px;object-fit:contain" alt=""> Générer un parcours</div>
+              <div class="gen-panel-title" style="display:flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 8,9 12,13 16,6 21,11"/></svg> Générer un parcours</div>
               <div class="gen-panel-sub">Configure les paramètres ci-dessous</div>
             </div>
           </div>
@@ -504,7 +503,7 @@
     <div class="gen-panel" id="gen-config-panel">
       <div class="gen-panel-header">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:2px">
-          <img src="assets/icons-3d/campus-3D-icon=Bolt.png" class="panel-icon-3d" alt="">
+          <svg class="panel-icon-3d" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 8,9 12,13 16,6 21,11"/></svg>
           <div class="gen-panel-title">Générer un parcours</div>
         </div>
         <div class="gen-segmented">
@@ -521,7 +520,7 @@
 
       <!-- Progress panel (shown during generation, hides form) -->
       <div id="gen-progress-panel">
-        <div class="gp-icon"><img src="assets/icons-3d/logomark.gif" style="width:52px;height:52px;object-fit:contain" alt=""></div>
+        <div class="gp-icon"><svg width="48" height="48" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="var(--accent)"/><polyline points="4,26 10,14 16,20 22,10 28,18 32,13" stroke="var(--on-accent)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
         <div class="gp-title">Calcul en cours…</div>
         <div class="gp-msg" id="gp-msg">Analyse du terrain</div>
         <div class="gp-steps">
@@ -634,7 +633,7 @@
           <button class="rp-back-btn" onclick="switchGenPageMode('generate')" title="Retour génération">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
-          <img src="assets/icons-3d/campus-3D-icon=fist.png" class="panel-icon-3d-sm" alt="">
+          <svg class="panel-icon-3d-sm" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           <div>
             <div class="gen-panel-title">Créer un tracé</div>
             <div class="gen-panel-sub">Clique sur la carte, importe un GPX, glisse un point pour le modifier</div>
