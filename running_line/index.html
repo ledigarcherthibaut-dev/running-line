@@ -8,27 +8,26 @@
 <meta property="og:title" content="Running Line"/>
 <meta property="og:description" content="Génère des boucles de course et trail sur mesure en quelques secondes."/>
 <meta property="og:type" content="website"/>
-<meta property="og:image" content="/assets/icons-3d/campus-3D-icon=flag.png"/>
 <meta name="theme-color" content="#F0FB6B"/>
 <link rel="manifest" href="/manifest.json"/>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%23F0FB6B'/%3E%3Cpolyline points='4,26 10,14 16,20 22,10 28,18 32,13' stroke='%23000000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='32' cy='13' r='2.5' fill='%23000000'/%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-@font-face {
-  font-family: 'Anton';
-  src: url('assets/fonts/Anton-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Roboto';
-  src: url('assets/fonts/Roboto-VariableFont_wdthwght.ttf') format('truetype');
-  font-weight: 100 900;
-  font-display: swap;
-}
 :root {
-  --bg:#131218; --surface:#1D1B24; --surface2:#242230; --border:rgba(255,255,255,.10);
-  --text:#FFFFFF; --text2:rgba(255,255,255,.66); --text3:rgba(255,255,255,.42);
-  --accent:#F0FB6B; --on-accent:#000000; --secondary:#BEA3FE; --tertiary:#FAAEE4;
+  --bg:#F5F0EF; --surface:#FFFFFF; --surface2:#F5F0EF; --surface3:#EDE8E7;
+  --border:rgba(0,0,0,.08); --border2:rgba(0,0,0,.14);
+  --text:#000000; --text2:rgba(0,0,0,.62); --text3:rgba(0,0,0,.4);
+  --accent:#F0FB6B; --accent-deep:#AFC413; --on-accent:#000000;
+  --distance:#2F7FE0; --distance-dim:rgba(47,127,224,.10);
+  --elevation:#FF7A3D; --elevation-dim:rgba(255,122,61,.10);
+  --pace:#8662E8; --pace-dim:rgba(134,98,232,.10);
+  --trail:#2E8B4E; --road:#5B6472;
+  --r-sm:10px; --r-md:14px; --r-lg:22px; --r-xl:30px; --r-full:999px;
+  --shadow-sm:0 2px 10px rgba(0,0,0,.05);
+  --shadow-md:0 10px 32px rgba(0,0,0,.08);
+  --shadow-lg:0 22px 60px rgba(0,0,0,.12);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
@@ -36,92 +35,148 @@ body {
   background: var(--bg); color: var(--text);
   font-family: 'Roboto', system-ui, sans-serif;
   line-height: 1.5; -webkit-font-smoothing: antialiased;
+  position: relative; overflow-x: hidden;
 }
-h1, h2, .logo-word { font-family: 'Anton', sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .01em; }
+body::after{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:999; opacity:.035; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, .logo-word { font-family: 'Anton', sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: -.01em; }
 a { color: inherit; }
-.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; position: relative; }
+.mono { font-family: 'Roboto Mono', monospace; }
+
+/* ── LOGO ── */
+.logo-mark { display:inline-flex; align-items:center; justify-content:center; border-radius:9px; background:var(--accent); flex-shrink:0; }
 
 /* ── NAV ── */
-nav { position: sticky; top: 0; z-index: 10; background: rgba(19,18,24,.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
-nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+nav { position: sticky; top: 0; z-index: 20; background: rgba(245,240,239,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; }
-.brand img { width: 30px; height: 30px; border-radius: 8px; }
-.brand em { font-style: normal; color: var(--accent); }
+.brand .logo-mark { width: 32px; height: 32px; }
+.brand em { font-style: normal; color: var(--accent-deep); }
 .nav-links { display: flex; align-items: center; gap: 28px; }
-.nav-links a:not(.nav-cta) { font-size: 14px; color: var(--text2); text-decoration: none; }
+.nav-links a:not(.nav-cta) { font-size: 14px; color: var(--text2); text-decoration: none; font-weight: 600; }
 .nav-links a:not(.nav-cta):hover { color: var(--text); }
-.nav-cta { background: var(--accent); color: var(--on-accent); border: none; border-radius: 10px; padding: 10px 20px; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+.nav-cta { background: var(--text); color: #fff; border: none; border-radius: var(--r-full); padding: 11px 22px; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+.nav-cta:hover { background: #000; }
 @media (max-width: 680px) { .nav-links a:not(.nav-cta) { display: none; } }
 
 /* ── HERO ── */
-.hero { padding: 84px 0 64px; text-align: center; position: relative; overflow: hidden; }
-.hero::before {
-  content: ''; position: absolute; top: -120px; left: 50%; transform: translateX(-50%);
-  width: 760px; height: 520px; background: radial-gradient(ellipse, rgba(240,251,107,.16) 0%, transparent 68%);
-  pointer-events: none;
-}
-.eyebrow { font-size: 12px; letter-spacing: .18em; color: var(--text3); text-transform: uppercase; margin-bottom: 18px; }
-.hero h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.05; margin: 0 0 20px; position: relative; }
-.hero h1 .hl { color: var(--accent); }
-.hero p.sub { font-size: 17px; color: var(--text2); max-width: 520px; margin: 0 auto 32px; position: relative; }
-.hero-ctas { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; position: relative; }
-.btn-primary { background: var(--accent); color: var(--on-accent); border: none; border-radius: 12px; padding: 15px 28px; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; }
-.btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 15px 28px; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; }
+.hero { position: relative; overflow: hidden; padding: 92px 0 60px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), 0 100%); }
+.giant-zig { position: absolute; top: 16%; left: -5%; width: 110%; opacity: .06; pointer-events: none; z-index: 0; }
+.hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
+@media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; text-align: center; } .hero-card { margin: 0 auto; max-width: 420px; } }
+.eyebrow { font-family: 'Roboto Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-deep); background: rgba(175,196,19,.14); display: inline-block; padding: 6px 13px; border-radius: var(--r-full); margin-bottom: 20px; }
+h1 { font-size: clamp(36px, 5.4vw, 58px); line-height: 1.02; letter-spacing: -.8px; margin: 0 0 18px; }
+h1 .hl { color: var(--accent-deep); }
+.sub { font-size: 16.5px; color: var(--text2); max-width: 480px; margin: 0 0 30px; }
+@media (max-width: 900px) { .sub { margin: 0 auto 30px; } }
+.hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 900px) { .hero-ctas { justify-content: center; } }
+.btn-primary { background: var(--accent); color: var(--on-accent); border: none; border-radius: var(--r-full); padding: 16px 26px; font-family: 'Anton', sans-serif; font-size: 14px; letter-spacing: .03em; text-transform: uppercase; cursor: pointer; text-decoration: none; box-shadow: var(--shadow-md); transition: transform .15s, box-shadow .15s; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.btn-secondary { background: var(--surface); color: var(--text); border: 1.5px solid var(--border2); border-radius: var(--r-full); padding: 15px 24px; font-family: 'Anton', sans-serif; font-size: 14px; letter-spacing: .03em; text-transform: uppercase; cursor: pointer; text-decoration: none; }
+.btn-secondary:hover { border-color: var(--text); }
+
+.hero-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: var(--shadow-lg); padding: 22px; position: relative; z-index: 1; }
+.hero-card-map { height: 170px; border-radius: var(--r-lg); background: linear-gradient(135deg,#E9F1DC,#DCEAD0); position: relative; overflow: hidden; margin-bottom: 16px; }
+.hero-card-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.hc-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-deep); flex-shrink: 0; }
+.hc-name { font-family: 'Anton', sans-serif; font-size: 16px; flex: 1; }
+.hc-badge { font-family: 'Roboto Mono', monospace; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: var(--r-full); background: var(--trail); color: #fff; }
+.hc-stats { display: flex; gap: 8px; margin-bottom: 14px; }
+.hc-stat { flex: 1; border-radius: var(--r-sm); padding: 9px 6px; text-align: center; }
+.hc-stat.distance { background: var(--distance); color: #fff; }
+.hc-stat.elevation { background: var(--elevation); color: #fff; }
+.hc-stat.pace { background: var(--pace); color: #fff; }
+.hc-stat-val { font-family: 'Anton', sans-serif; font-size: 16px; }
+.hc-stat-lbl { font-size: 8.5px; text-transform: uppercase; letter-spacing: .07em; margin-top: 2px; opacity: .85; }
+.hc-elev { height: 36px; }
+
+/* ── GIANT STATS STRIP ── */
+.stat-strip { background: var(--text); padding: 58px 0; margin-top: -44px; clip-path: polygon(0 44px, 100% 0, 100% 100%, 0 100%); }
+.stat-strip .wrap { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; text-align: center; }
+.giant-num { font-family: 'Anton', sans-serif; font-size: 58px; line-height: 1; letter-spacing: -1px; }
+.giant-num.distance { color: var(--distance); }
+.giant-num.elevation { color: var(--elevation); }
+.giant-num.pace { color: var(--pace); }
+.giant-lbl { font-family: 'Roboto Mono', monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.55); margin-top: 8px; }
+@media (max-width: 720px) { .stat-strip .wrap { grid-template-columns: 1fr; } .giant-num { font-size: 44px; } }
 
 /* ── FEATURES ── */
-.features { padding: 64px 0; }
-.section-title { text-align: center; font-size: clamp(24px, 4vw, 34px); margin: 0 0 12px; }
+.features { padding: 80px 0; }
+.section-title { text-align: center; font-size: clamp(26px, 4vw, 34px); margin: 0 0 12px; letter-spacing: -.4px; }
 .section-sub { text-align: center; color: var(--text2); font-size: 15px; max-width: 480px; margin: 0 auto 44px; }
 .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
-.feature-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 26px 22px; }
-.feature-card img { width: 42px; height: 42px; object-fit: contain; margin-bottom: 14px; }
-.feature-card h3 { font-family: 'Roboto', sans-serif; font-weight: 700; font-size: 16px; margin: 0 0 8px; text-transform: none; }
-.feature-card p { font-size: 14px; color: var(--text2); margin: 0; }
+.feature-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 26px 22px; transition: transform .2s, box-shadow .2s, border-color .2s; }
+.feature-card:hover { transform: translateY(-3px); border-color: var(--border2); box-shadow: var(--shadow-md); }
+.f-icon { width: 46px; height: 46px; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+.f-icon svg { stroke: #fff; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.feature-card:nth-child(1) .f-icon { background: var(--elevation); }
+.feature-card:nth-child(2) .f-icon { background: var(--distance); }
+.feature-card:nth-child(3) .f-icon { background: var(--pace); }
+.feature-card:nth-child(4) .f-icon { background: var(--trail); }
+.feature-card:nth-child(5) .f-icon { background: var(--road); }
+.feature-card:nth-child(6) .f-icon { background: var(--accent-deep); }
+.feature-card h3 { font-family: 'Roboto', sans-serif; font-weight: 700; font-size: 15.5px; margin: 0 0 8px; text-transform: none; }
+.feature-card p { font-size: 13.5px; color: var(--text2); margin: 0; line-height: 1.55; }
 
 /* ── EXEMPLE ── */
-.example { padding: 64px 0; }
+.example { padding: 80px 0; }
 .example-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
 .example-text .section-title, .example-text .section-sub { text-align: left; margin-left: 0; }
 .example-list { list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.example-list li { font-size: 14px; color: var(--text2); padding-left: 22px; position: relative; }
-.example-list li::before { content: '✓'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
-.route-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
-.route-card .map-box { background: var(--surface2); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+.example-list li { font-size: 14px; color: var(--text2); padding-left: 24px; position: relative; }
+.example-list li::before { content: '✓'; position: absolute; left: 0; color: var(--accent-deep); font-weight: 700; }
+.route-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl); padding: 22px; box-shadow: var(--shadow-md); }
+.route-card .map-box { background: linear-gradient(135deg,#E9F1DC,#DCEAD0); border-radius: var(--r-lg); padding: 18px; margin-bottom: 16px; }
 .route-card .map-box svg { width: 100%; height: auto; display: block; }
 .route-card h4 { margin: 0 0 4px; font-size: 16px; font-weight: 700; font-family: 'Roboto', sans-serif; text-transform: none; }
-.route-card .tag { display: inline-block; font-size: 11px; color: var(--on-accent); background: var(--accent); border-radius: 6px; padding: 2px 8px; font-weight: 700; margin-bottom: 10px; }
-.route-stats { display: flex; gap: 18px; margin-top: 14px; }
-.route-stats div { flex: 1; text-align: center; }
-.route-stats .v { font-size: 18px; font-weight: 700; display: block; }
-.route-stats .l { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .04em; }
+.route-card .tag { display: inline-block; font-family: 'Roboto Mono', monospace; font-size: 10.5px; color: #fff; background: var(--trail); border-radius: var(--r-full); padding: 3px 10px; font-weight: 700; margin-bottom: 10px; }
+.route-stats { display: flex; gap: 8px; margin-top: 14px; }
+.route-stats div { flex: 1; text-align: center; border-radius: var(--r-sm); padding: 8px 4px; }
+.route-stats div:nth-child(1) { background: var(--distance-dim); }
+.route-stats div:nth-child(2) { background: var(--elevation-dim); }
+.route-stats div:nth-child(3) { background: var(--pace-dim); }
+.route-stats .v { font-family: 'Anton', sans-serif; font-size: 16px; display: block; }
+.route-stats div:nth-child(1) .v { color: var(--distance); }
+.route-stats div:nth-child(2) .v { color: var(--elevation); }
+.route-stats div:nth-child(3) .v { color: var(--pace); }
+.route-stats .l { font-size: 9.5px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; }
 @media (max-width: 760px) {
   .example-grid { grid-template-columns: 1fr; }
   .example-text .section-title, .example-text .section-sub { text-align: center; margin: 0 auto; }
   .example-list { align-items: center; text-align: left; max-width: 340px; margin: 24px auto 0; }
 }
 
-/* ── FAQ ── */
-.faq { padding: 64px 0; background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-.faq-list { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-.faq-item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 4px 20px; }
-.faq-item summary { cursor: pointer; padding: 16px 0; font-weight: 700; font-size: 15px; list-style: none; display: flex; align-items: center; justify-content: space-between; }
-.faq-item summary::-webkit-details-marker { display: none; }
-.faq-item summary::after { content: '+'; color: var(--accent); font-size: 20px; font-weight: 400; margin-left: 12px; }
-.faq-item[open] summary::after { content: '–'; }
-.faq-item p { font-size: 14px; color: var(--text2); margin: 0 0 18px; }
-
 /* ── HOW IT WORKS ── */
-.how { padding: 64px 0; background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; counter-reset: step; }
-.step { text-align: center; }
-.step-num { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; margin: 0 auto 14px; }
+.how { padding: 80px 0; background: var(--surface2); clip-path: polygon(0 32px, 100% 0, 100% calc(100% - 32px), 0 100%); }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; }
+.step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 24px; text-align: center; }
+.step-num { width: 36px; height: 36px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Anton', sans-serif; font-size: 15px; margin: 0 auto 14px; }
+.step:nth-child(1) .step-num { background: var(--elevation); }
+.step:nth-child(2) .step-num { background: var(--distance); }
+.step:nth-child(3) .step-num { background: var(--pace); }
 .step h3 { font-family: 'Roboto', sans-serif; font-weight: 700; font-size: 15px; margin: 0 0 6px; text-transform: none; }
 .step p { font-size: 13px; color: var(--text2); margin: 0; }
 
+/* ── FAQ ── */
+.faq { padding: 80px 0; }
+.faq-list { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 4px 20px; }
+.faq-item summary { cursor: pointer; padding: 16px 0; font-weight: 700; font-size: 15px; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: '+'; color: var(--accent-deep); font-size: 20px; font-weight: 400; margin-left: 12px; }
+.faq-item[open] summary::after { content: '–'; }
+.faq-item p { font-size: 14px; color: var(--text2); margin: 0 0 18px; }
+
 /* ── FINAL CTA ── */
-.final-cta { padding: 72px 0; text-align: center; }
-.final-cta h2 { font-size: clamp(24px, 4vw, 34px); margin: 0 0 14px; }
-.final-cta p { color: var(--text2); margin: 0 0 28px; }
+.final-cta-wrap { padding: 8px 24px 80px; }
+.final-cta { background: var(--text); color: #fff; padding: 64px 24px; text-align: center; border-radius: var(--r-xl); }
+.final-cta h2 { color: #fff; font-size: clamp(26px, 4vw, 34px); margin: 0 0 14px; }
+.final-cta p { color: rgba(255,255,255,.7); margin: 0 0 28px; }
 
 /* ── FOOTER ── */
 footer { border-top: 1px solid var(--border); padding: 28px 0; }
@@ -131,17 +186,28 @@ footer a { text-decoration: none; }
 footer a:hover { color: var(--text2); }
 
 @media (max-width: 560px) {
-  .hero { padding: 56px 0 40px; }
-  .features, .how, .final-cta { padding: 44px 0; }
+  .hero { padding: 60px 0 40px; }
+  .features, .how, .example, .faq { padding: 52px 0; }
 }
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="ic-bolt" viewBox="0 0 24 24"><polyline points="3,17 8,9 12,13 16,6 21,11"/></symbol>
+  <symbol id="ic-draw" viewBox="0 0 24 24"><path d="M4 19c4-10 8-14 16-14"/><circle cx="4" cy="19" r="1.6" fill="#fff" stroke="none"/><circle cx="20" cy="5" r="1.6" fill="#fff" stroke="none"/></symbol>
+  <symbol id="ic-import" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M5 19h14"/></symbol>
+  <symbol id="ic-save" viewBox="0 0 24 24"><path d="M6 3v16a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7l-4-4H8a2 2 0 0 0-2 2z"/><polyline points="9,14 12,17 15,14"/></symbol>
+  <symbol id="ic-export" viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7,11 12,16 17,11"/><path d="M5 19h14"/></symbol>
+  <symbol id="ic-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="#fff" stroke="none"/></symbol>
+</svg>
+
 <nav>
   <div class="wrap">
     <div class="brand">
-      <img src="assets/icons-3d/campus-3D-icon=logomark.png" alt=""/>
+      <span class="logo-mark" style="width:32px;height:32px">
+        <svg width="20" height="20" viewBox="0 0 24 24"><polyline points="2,17 7,9 11,13 15,6 19,11 22,8" fill="none" stroke="#000000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
       <span class="logo-word">Running <em>Line</em></span>
     </div>
     <div class="nav-links">
@@ -154,16 +220,51 @@ footer a:hover { color: var(--text2); }
 </nav>
 
 <section class="hero">
+  <svg class="giant-zig" viewBox="0 0 1200 300" preserveAspectRatio="none">
+    <polyline points="0,220 120,60 260,180 400,20 540,160 680,40 820,200 960,70 1100,190 1200,100" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
   <div class="wrap">
-    <div class="eyebrow">Running Line</div>
-    <h1>Trouve ton prochain<br/><span class="hl">terrain de jeu.</span></h1>
-    <p class="sub">Des parcours de course et de trail uniques, générés autour de toi en quelques secondes — selon ta distance, ton dénivelé et ton terrain préféré.</p>
-    <div class="hero-ctas">
-      <a class="btn-primary" href="app.html">Créer mon compte gratuitement</a>
-      <a class="btn-secondary" href="#fonctionnalites">Voir les fonctionnalités</a>
+    <div>
+      <div class="eyebrow">Générateur de parcours</div>
+      <h1>Trouve ton prochain<br/><span class="hl">terrain de jeu.</span></h1>
+      <p class="sub">Des parcours de course et de trail uniques, générés autour de toi en quelques secondes — selon ta distance, ton dénivelé et ton terrain préféré.</p>
+      <div class="hero-ctas">
+        <a class="btn-primary" href="app.html">Créer mon compte gratuitement</a>
+        <a class="btn-secondary" href="#fonctionnalites">Voir les fonctionnalités</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="hero-card-map">
+        <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice">
+          <polyline points="30,140 70,60 120,100 170,40 220,90 270,50 320,110 360,70" fill="none" stroke="#000000" stroke-opacity=".75" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="30" cy="140" r="5" fill="#000000"/>
+          <circle cx="360" cy="70" r="6" fill="#F0FB6B" stroke="#000000" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="hc-head">
+        <span class="hc-dot"></span>
+        <span class="hc-name">Boucle de la Crête</span>
+        <span class="hc-badge">Trail pur</span>
+      </div>
+      <div class="hc-stats">
+        <div class="hc-stat distance"><div class="hc-stat-val">10,4</div><div class="hc-stat-lbl">km</div></div>
+        <div class="hc-stat elevation"><div class="hc-stat-val">+182</div><div class="hc-stat-lbl">D+ m</div></div>
+        <div class="hc-stat pace"><div class="hc-stat-val">5:34</div><div class="hc-stat-lbl">/km est.</div></div>
+      </div>
+      <svg class="hc-elev" viewBox="0 0 300 40" preserveAspectRatio="none">
+        <polyline points="0,32 25,28 45,14 70,22 95,8 120,18 150,26 175,12 200,20 230,6 260,16 300,10" fill="none" stroke="#AFC413" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
     </div>
   </div>
 </section>
+
+<div class="stat-strip">
+  <div class="wrap">
+    <div><div class="giant-num distance">+50K</div><div class="giant-lbl">km générés / mois</div></div>
+    <div><div class="giant-num elevation">12K+</div><div class="giant-lbl">coureurs actifs</div></div>
+    <div><div class="giant-num pace">4.9★</div><div class="giant-lbl">satisfaction</div></div>
+  </div>
+</div>
 
 <section class="features" id="fonctionnalites">
   <div class="wrap">
@@ -171,33 +272,33 @@ footer a:hover { color: var(--text2); }
     <p class="section-sub">Route ou trail, parcours généré ou fait main : Running Line s'adapte à la façon dont tu aimes courir.</p>
     <div class="feature-grid">
       <div class="feature-card">
-        <img src="assets/icons-3d/campus-3D-icon=Bolt.png" alt=""/>
+        <div class="f-icon"><svg width="22" height="22"><use href="#ic-bolt"/></svg></div>
         <h3>Génération sur mesure</h3>
         <p>Choisis ta distance, ton dénivelé et ton type de terrain (route, trail ou mixte) : Running Line génère une boucle adaptée autour de toi.</p>
       </div>
       <div class="feature-card">
-        <img src="assets/icons-3d/campus-3D-icon=flag.png" alt=""/>
+        <div class="f-icon"><svg width="22" height="22"><use href="#ic-draw"/></svg></div>
         <h3>Tracé à la main</h3>
         <p>Dessine ton propre itinéraire point par point directement sur la carte, avec un recalcul automatique sur les routes et sentiers réels.</p>
       </div>
       <div class="feature-card">
-        <img src="assets/icons-3d/campus-3D-icon=check.png" alt=""/>
-        <h3>Import & édition GPX</h3>
+        <div class="f-icon"><svg width="22" height="22"><use href="#ic-import"/></svg></div>
+        <h3>Import &amp; édition GPX</h3>
         <p>Importe une trace GPX existante, ajuste ses points directement sur la carte et récupère un itinéraire optimisé.</p>
       </div>
       <div class="feature-card">
-        <img src="assets/icons-3d/campus-3D-icon=trophy.png" alt=""/>
-        <h3>Sauvegarde & partage</h3>
+        <div class="f-icon"><svg width="22" height="22"><use href="#ic-save"/></svg></div>
+        <h3>Sauvegarde &amp; partage</h3>
         <p>Enregistre tes parcours favoris dans ton espace personnel et partage-les avec la communauté Running Line.</p>
       </div>
       <div class="feature-card">
-        <img src="assets/icons-3d/campus-3D-icon=hand.png" alt=""/>
+        <div class="f-icon"><svg width="22" height="22"><use href="#ic-export"/></svg></div>
         <h3>Export GPX</h3>
         <p>Télécharge n'importe quel parcours au format GPX pour le charger sur ta montre ou ton application de navigation préférée.</p>
       </div>
       <div class="feature-card">
-        <img src="assets/icons-3d/campus-3D-icon=fire.png" alt=""/>
-        <h3>Mode sombre</h3>
+        <div class="f-icon"><svg width="22" height="22"><use href="#ic-theme"/></svg></div>
+        <h3>Mode clair &amp; sombre</h3>
         <p>Une interface sombre ou claire, selon ta préférence ou celle de ton système — agréable à l'œil de jour comme de nuit.</p>
       </div>
     </div>
@@ -217,19 +318,19 @@ footer a:hover { color: var(--text2); }
       </ul>
     </div>
     <div class="route-card">
-      <span class="tag">Trail</span>
+      <span class="tag">Trail pur</span>
       <h4>Boucle de la Crête</h4>
       <div class="map-box">
         <svg viewBox="0 0 280 160" fill="none">
-          <polyline points="20,130 55,80 90,95 120,40 150,60 175,30 205,55 230,35 255,60" stroke="#F0FB6B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="20" cy="130" r="5" fill="#F0FB6B"/>
-          <circle cx="255" cy="60" r="5" fill="#BEA3FE"/>
+          <polyline points="20,130 55,80 90,95 120,40 150,60 175,30 205,55 230,35 255,60" stroke="#000000" stroke-opacity=".7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="20" cy="130" r="5" fill="#000000"/>
+          <circle cx="255" cy="60" r="5" fill="#F0FB6B" stroke="#000000" stroke-width="1.5"/>
         </svg>
       </div>
       <div class="route-stats">
         <div><span class="v">10,4 km</span><span class="l">Distance</span></div>
-        <div><span class="v">182 m</span><span class="l">D+</span></div>
-        <div><span class="v">58 min</span><span class="l">Est.</span></div>
+        <div><span class="v">+182 m</span><span class="l">D+</span></div>
+        <div><span class="v">5:34</span><span class="l">/km est.</span></div>
       </div>
     </div>
   </div>
@@ -286,19 +387,19 @@ footer a:hover { color: var(--text2); }
       </details>
       <details class="faq-item">
         <summary>Mes données sont-elles protégées ?</summary>
-        <p>Oui. Le détail de ce qui est collecté, pourquoi, et tes droits (accès, suppression, portabilité) est expliqué dans notre <a href="privacy.html" style="color:var(--accent)">politique de confidentialité</a>.</p>
+        <p>Oui. Le détail de ce qui est collecté, pourquoi, et tes droits (accès, suppression, portabilité) est expliqué dans notre <a href="privacy.html" style="color:var(--accent-deep)">politique de confidentialité</a>.</p>
       </details>
     </div>
   </div>
 </section>
 
-<section class="final-cta">
-  <div class="wrap">
+<div class="final-cta-wrap">
+  <div class="wrap final-cta">
     <h2>Prêt à trouver ton prochain parcours ?</h2>
     <p>Gratuit, sans engagement.</p>
     <a class="btn-primary" href="app.html">Créer mon compte gratuitement</a>
   </div>
-</section>
+</div>
 
 <footer>
   <div class="wrap">

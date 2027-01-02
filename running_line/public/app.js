@@ -2307,6 +2307,7 @@ function populateResultsPanel(routes) {
   list.innerHTML = '';
   routes.forEach((route, idx) => {
     const terrainLabel = { trail: 'Trail pur', road: 'Route', mixed: 'Mixte', any: 'Mixte' }[state.terrain] || 'Mixte';
+    const terrainBadgeClass = { trail: 'trail', road: 'road', mixed: 'mixed', any: 'mixed' }[state.terrain] || 'mixed';
     const card = document.createElement('div');
     card.className = 'rp-card' + (idx === 0 ? ' selected' : '');
     card.id = 'rp-card-' + idx;
@@ -2319,11 +2320,11 @@ function populateResultsPanel(routes) {
       <div class="rp-card-head">
         <div class="rp-card-dot" style="background:${route.color}"></div>
         <div class="rp-card-name">${escapeHtml(route.name)}</div>
-        <span style="font-family:'Roboto Mono',monospace;font-size:9px;padding:2px 6px;border-radius:var(--r-full);border:1px solid var(--border2);color:var(--text3)">${terrainLabel}</span>
+        <span class="terrain-badge ${terrainBadgeClass}">${terrainLabel}</span>
       </div>
       <div class="rp-stats">
-        <div class="rp-stat"><div class="rp-stat-val">${route.distKm.toFixed(1)}</div><div class="rp-stat-lbl">km</div></div>
-        <div class="rp-stat"><div class="rp-stat-val" style="color:${route.color}">+${route.elevation.totalAscent}</div><div class="rp-stat-lbl">D+ m</div></div>
+        <div class="rp-stat distance"><div class="rp-stat-val">${route.distKm.toFixed(1)}</div><div class="rp-stat-lbl">km</div></div>
+        <div class="rp-stat elevation"><div class="rp-stat-val">+${route.elevation.totalAscent}</div><div class="rp-stat-lbl">D+ m</div></div>
         <div class="rp-stat"><div class="rp-stat-val">${route.elevation.maxEle}</div><div class="rp-stat-lbl">max</div></div>
         <div class="rp-stat"><div class="rp-stat-val">${route.elevation.minEle}</div><div class="rp-stat-lbl">min</div></div>
       </div>

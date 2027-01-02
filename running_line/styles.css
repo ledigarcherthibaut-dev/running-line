@@ -23,10 +23,11 @@
   --text:#000000; --text2:rgba(0,0,0,.6); --text3:rgba(0,0,0,.38);
   --accent:#F0FB6B; --accent-glow:rgba(240,251,107,.30); --accent-dim:rgba(240,251,107,.22);
   --on-accent:#000000;
-  --secondary:#BEA3FE; --secondary-dim:rgba(190,163,254,.22);
+  --secondary:#8662E8; --secondary-dim:rgba(134,98,232,.16);
   --tertiary:#FAAEE4; --tertiary-dim:rgba(250,174,228,.22);
-  --sky:#60B8F5; --sky-dim:rgba(96,184,245,.15);
-  --energy:#FF9B50; --energy-dim:rgba(255,155,80,.12);
+  --sky:#2F7FE0; --sky-dim:rgba(47,127,224,.12);
+  --energy:#FF7A3D; --energy-dim:rgba(255,122,61,.12);
+  --road:#5B6472; --road-dim:rgba(91,100,114,.14);
   --danger:#E53E3E; --fav:#F59E0B; --success:#22C55E;
   --zone1:#60B8F5;--zone2:#22C55E;--zone3:#F59E0B;--zone4:#FF9B50;--zone5:#E53E3E;
   --r-xs:6px;--r-sm:10px;--r-md:14px;--r-lg:20px;--r-xl:28px;--r-full:999px;
@@ -133,11 +134,23 @@
 .rp-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .rp-card-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--rc-color); flex-shrink: 0; }
 .rp-card-name { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 14px; letter-spacing: -.3px; flex: 1; }
+.terrain-badge {
+  font-family: 'Roboto Mono', monospace; font-size: 9.5px; font-weight: 700;
+  padding: 3px 9px; border-radius: var(--r-full); color: #fff;
+  display: flex; align-items: center; gap: 4px; flex-shrink: 0;
+}
+.terrain-badge.trail { background: var(--success); }
+.terrain-badge.road { background: var(--road); }
+.terrain-badge.mixed { background: var(--accent); color: var(--on-accent); }
 .rp-stats { display: flex; gap: 6px; margin-bottom: 10px; }
 .rp-stat {
   flex: 1; background: var(--surface); border-radius: var(--r-xs);
   padding: 7px 6px; text-align: center; border: 1px solid var(--border);
 }
+.rp-stat.distance { background: var(--sky); border-color: var(--sky); }
+.rp-stat.elevation { background: var(--energy); border-color: var(--energy); }
+.rp-stat.distance .rp-stat-val, .rp-stat.elevation .rp-stat-val { color: #fff; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 14px; }
+.rp-stat.distance .rp-stat-lbl, .rp-stat.elevation .rp-stat-lbl { color: rgba(255,255,255,.8); }
 .rp-stat-val { font-family: 'Roboto Mono', monospace; font-size: 13px; font-weight: 500; }
 .rp-stat-lbl { font-size: 8px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
 .rp-elev { height: 36px; width: 100%; margin-bottom: 10px; border-radius: 4px; overflow: hidden; }
@@ -152,7 +165,7 @@
 }
 .rp-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
 .rp-btn.save { background: var(--accent-dim); border-color: rgba(240,251,107,.5); color: var(--accent); }
-.rp-btn.garmin { background: var(--sky-dim); border-color: rgba(96,184,245,.3); color: var(--sky); }
+.rp-btn.garmin { background: var(--sky-dim); border-color: rgba(47,127,224,.3); color: var(--sky); }
 
 /* ── SAVED CARD — fond texturé ── */
 .saved-card-map {
