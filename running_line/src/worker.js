@@ -13,6 +13,7 @@
    - SUPABASE_ANON_KEY         (var, public — sert à vérifier le JWT utilisateur)
    - SUPABASE_SERVICE_ROLE_KEY (secret — bypass RLS pour écrire les tokens Garmin)
    - PUBLIC_BASE_URL           (var, ex: https://running-line.fr)
+   - DASHBOARD_PASSWORD        (secret — mot de passe du dashboard interne /dashboard)
 */
 
 const GARMIN_AUTHORIZE_URL = 'https://connect.garmin.com/oauth2Confirm';
@@ -34,6 +35,9 @@ export default {
       }
       if (url.pathname === '/api/garmin/push-course' && request.method === 'POST') {
         return await handlePushCourse(request, env);
+      }
+      if (url.pathname === '/dashboard' && request.method === 'GET') {
+        return await handleDashboard(request, env);
       }
       if (url.pathname === '/api/garmin/webhook/deregistration' && request.method === 'POST') {
         return await handleDeregistration(request, env);
@@ -325,6 +329,74 @@ async function handlePushCourse(request, env) {
 
   const text = await res.text();
   return new Response(text, { status: res.status, headers: { 'Content-Type': 'application/json' } });
+}
+
+/* ── Dashboard interne (stats Supabase), protégé par Basic Auth ── */
+
+async function supabaseCount(env, table, filter = '') {
+  const url = `${env.SUPABASE_URL}/rest/v1/${table}?select=id${filter ? '&' + filter : ''}`;
+  const res = await fetch(url, {
+    method: 'HEAD',
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      Prefer: 'count=exact'
+    }
+  });
+  const range = res.headers.get('content-range'); // ex: "0-24/137"
+  const m = range && range.match(/\/(\d+)$/);
+  return m ? parseInt(m[1], 10) : null;
+}
+
+function renderDashboard(stats) {
+  const v = x => (x === null ? '—' : x);
+  const card = (label, value) =>
+    `<div class="card"><div class="label">${label}</div><div class="value">${v(value)}</div></div>`;
+  return `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>Running Line — Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: -apple-system, sans-serif; background:#131218; color:#f2f2f2; margin:0; padding:24px; }
+  .wrap { max-width:760px; margin:0 auto; }
+  h1 { font-size:20px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; }
+  .card { background:#1D1B24; border-radius:12px; padding:18px; }
+  .card .label { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:#9a97a3; margin-bottom:8px; }
+  .card .value { font-size:28px; font-weight:bold; color:#F0FB6B; }
+  .note { font-size:12px; color:#9a97a3; margin-top:28px; }
+</style></head>
+<body><div class="wrap">
+  <h1>Running Line — Dashboard</h1>
+  <div class="grid">
+    ${card('Utilisateurs', stats.users)}
+    ${card('Parcours sauvegardés', stats.routes)}
+    ${card('Parcours publics', stats.publicRoutes)}
+    ${card('Comptes Garmin connectés', stats.garminConnected)}
+  </div>
+  <p class="note">Données lues en direct depuis Supabase. Recharge la page pour mettre à jour.</p>
+</div></body></html>`;
+}
+
+async function handleDashboard(request, env) {
+  const authHeader = request.headers.get('Authorization') || '';
+  const expected = 'Basic ' + btoa('admin:' + env.DASHBOARD_PASSWORD);
+  if (authHeader !== expected) {
+    return new Response('Authentication required', {
+      status: 401,
+      headers: { 'WWW-Authenticate': 'Basic realm="Running Line Dashboard"' }
+    });
+  }
+
+  const [users, routes, publicRoutes, garminConnected] = await Promise.all([
+    supabaseCount(env, 'profiles'),
+    supabaseCount(env, 'routes'),
+    supabaseCount(env, 'routes', 'is_public=eq.true'),
+    supabaseCount(env, 'garmin_connections')
+  ]);
+
+  return new Response(renderDashboard({ users, routes, publicRoutes, garminConnected }), {
+    headers: { 'Content-Type': 'text/html; charset=utf-8' }
+  });
 }
 
 /* ── Notifications PUSH Garmin : désinscription / changement de permissions ── */
