@@ -18,8 +18,8 @@ let savedRoutes    = [];
 let _pendingSave   = null;
 let _pendingRate   = null;
 let _rateScore     = 0;
-let currentTheme   = 'dark';
-let regThemeChoice = 'auto';
+let currentTheme   = 'light';
+let regThemeChoice = 'light';
 let mapInitialized        = false;
 let mobileMapInitialized  = false;
 let drawMapInitialized    = false;
@@ -460,7 +460,7 @@ async function finishOnboarding() {
    BOOT
    ══════════════════════════════════════════════════ */
 async function boot() {
-  applyTheme(localStorage.getItem('rl_theme') || 'dark');
+  applyTheme(localStorage.getItem('rl_theme') || 'light');
   const bootEl = document.getElementById('screen-boot');
   bootEl.style.display = 'flex';
  

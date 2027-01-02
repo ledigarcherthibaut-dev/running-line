@@ -3,7 +3,7 @@
 <head>
 <script>
   try {
-    var t = localStorage.getItem('rl_theme') || 'dark';
+    var t = localStorage.getItem('rl_theme') || 'light';
     var eff = t === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : t;
     document.documentElement.setAttribute('data-theme', eff);
   } catch (e) {}
@@ -90,8 +90,8 @@
       <label>Thème</label>
       <div style="display:flex;gap:8px">
         <button class="choice-btn" id="theme-choice-dark" onclick="setTheme('dark',this)" style="flex:1;padding:10px 6px"><span class="c-icon">🌙</span><span class="c-label">Sombre</span></button>
-        <button class="choice-btn selected" id="theme-choice-auto" onclick="setTheme('auto',this)" style="flex:1;padding:10px 6px"><span class="c-icon">⚡</span><span class="c-label">Auto</span></button>
-        <button class="choice-btn" id="theme-choice-light" onclick="setTheme('light',this)" style="flex:1;padding:10px 6px"><span class="c-icon">☀️</span><span class="c-label">Clair</span></button>
+        <button class="choice-btn" id="theme-choice-auto" onclick="setTheme('auto',this)" style="flex:1;padding:10px 6px"><span class="c-icon">⚡</span><span class="c-label">Auto</span></button>
+        <button class="choice-btn selected" id="theme-choice-light" onclick="setTheme('light',this)" style="flex:1;padding:10px 6px"><span class="c-icon">☀️</span><span class="c-label">Clair</span></button>
       </div>
     </div>
     <div class="form-error" id="reg-error"></div>

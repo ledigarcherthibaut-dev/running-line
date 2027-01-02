@@ -171,7 +171,7 @@ async function handleCallback(url, env) {
 
   if (!tokenRes.ok) {
     console.error('garmin token exchange failed', await tokenRes.text());
-    return Response.redirect(`${env.PUBLIC_BASE_URL}/app.html#garmin-error`, 302);
+    return Response.redirect(`${env.PUBLIC_BASE_URL}/app#garmin-error`, 302);
   }
   const token = await tokenRes.json();
 
@@ -212,7 +212,7 @@ async function handleCallback(url, env) {
     }
   });
 
-  return Response.redirect(`${env.PUBLIC_BASE_URL}/app.html#garmin-connected`, 302);
+  return Response.redirect(`${env.PUBLIC_BASE_URL}/app#garmin-connected`, 302);
 }
 
 /* ── Déconnexion volontaire (bouton côté app) ── */

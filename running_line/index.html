@@ -32,7 +32,10 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
-  background: var(--bg); color: var(--text);
+  background-color: var(--bg); color: var(--text);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cg fill='none' stroke='%23000000' stroke-opacity='0.045' stroke-width='2'%3E%3Cpath d='M-40 40 Q 40 0 120 40 T 280 40 T 440 40'/%3E%3Cpath d='M-40 100 Q 40 60 120 100 T 280 100 T 440 100'/%3E%3Cpath d='M-40 160 Q 40 120 120 160 T 280 160 T 440 160'/%3E%3Cpath d='M-40 220 Q 40 180 120 220 T 280 220 T 440 220'/%3E%3Cpath d='M-40 280 Q 40 240 120 280 T 280 280 T 440 280'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-attachment: fixed;
   font-family: 'Roboto', system-ui, sans-serif;
   line-height: 1.5; -webkit-font-smoothing: antialiased;
   position: relative; overflow-x: hidden;
@@ -214,7 +217,7 @@ footer a:hover { color: var(--text2); }
       <a href="#fonctionnalites">Fonctionnalités</a>
       <a href="#exemple">Exemple</a>
       <a href="#faq">FAQ</a>
-      <a class="nav-cta" href="app.html">Se connecter</a>
+      <a class="nav-cta" href="app">Se connecter</a>
     </div>
   </div>
 </nav>
@@ -229,7 +232,7 @@ footer a:hover { color: var(--text2); }
       <h1>Trouve ton prochain<br/><span class="hl">terrain de jeu.</span></h1>
       <p class="sub">Des parcours de course et de trail uniques, générés autour de toi en quelques secondes — selon ta distance, ton dénivelé et ton terrain préféré.</p>
       <div class="hero-ctas">
-        <a class="btn-primary" href="app.html">Créer mon compte gratuitement</a>
+        <a class="btn-primary" href="app">Créer mon compte gratuitement</a>
         <a class="btn-secondary" href="#fonctionnalites">Voir les fonctionnalités</a>
       </div>
     </div>
@@ -397,7 +400,7 @@ footer a:hover { color: var(--text2); }
   <div class="wrap final-cta">
     <h2>Prêt à trouver ton prochain parcours ?</h2>
     <p>Gratuit, sans engagement.</p>
-    <a class="btn-primary" href="app.html">Créer mon compte gratuitement</a>
+    <a class="btn-primary" href="app">Créer mon compte gratuitement</a>
   </div>
 </div>
 
