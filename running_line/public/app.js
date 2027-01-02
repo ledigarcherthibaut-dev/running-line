@@ -512,10 +512,20 @@ async function finishOnboarding() {
    BOOT
    ══════════════════════════════════════════════════ */
 async function boot() {
+  // Fenêtre popup du flow de connexion Garmin lancé depuis "Envoyer vers
+  // Garmin" : on informe juste la fenêtre d'origine du résultat puis on se
+  // referme, sans jamais afficher l'app dans le popup.
+  const popupHash = window.location.hash;
+  if (window.opener && (popupHash === '#garmin-connected' || popupHash === '#garmin-error')) {
+    window.opener.postMessage({ type: 'garmin-oauth-result', success: popupHash === '#garmin-connected' }, window.location.origin);
+    window.close();
+    return;
+  }
+
   applyTheme(localStorage.getItem('rl_theme') || 'light');
   const bootEl = document.getElementById('screen-boot');
   bootEl.style.display = 'flex';
- 
+
   // Reset mot de passe via lien email
   const hash = window.location.hash;
   if (hash.includes('access_token') && hash.includes('type=recovery')) {
@@ -1405,17 +1415,55 @@ function buildGarminCourse(route) {
   };
 }
 
-/* Envoie le parcours directement vers Garmin Connect (si le compte est lié),
-   sinon retombe sur l'export GPX manuel existant. */
+/* Attend le résultat du flow OAuth Garmin ouvert dans un popup : résolu via le
+   message envoyé par boot() dans la fenêtre du popup, ou `false` si l'utilisateur
+   ferme le popup avant d'aller au bout. */
+function waitForGarminPopup(popup) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const onMessage = (e) => {
+      if (e.origin !== window.location.origin || e.data?.type !== 'garmin-oauth-result') return;
+      settled = true;
+      window.removeEventListener('message', onMessage);
+      clearInterval(poll);
+      resolve(!!e.data.success);
+    };
+    window.addEventListener('message', onMessage);
+    const poll = setInterval(() => {
+      if (popup.closed && !settled) {
+        clearInterval(poll);
+        window.removeEventListener('message', onMessage);
+        resolve(false);
+      }
+    }, 500);
+  });
+}
+
+/* Envoie le parcours vers Garmin Connect. Si le compte n'est pas encore lié,
+   ouvre d'abord la connexion Garmin dans un popup et, une fois connecté,
+   enchaîne directement sur l'envoi du parcours. */
 async function sendToGarmin(route) {
   if (!route) return;
   if (!currentUser) { showToast('Connecte-toi pour envoyer vers Garmin', true); return; }
 
-  const { data: conn } = await sb.from('garmin_connections').select('garmin_user_id').eq('user_id', currentUser.id).maybeSingle();
-  if (!conn) { sendToGarminMobile(route); return; }
+  // Ouvert tout de suite (dans le geste utilisateur du clic) pour ne pas être
+  // bloqué comme pop-up : on le referme ou on le redirige selon le cas ensuite.
+  const popup = window.open('', 'garmin-connect', 'width=480,height=720');
 
+  const { data: conn } = await sb.from('garmin_connections').select('garmin_user_id').eq('user_id', currentUser.id).maybeSingle();
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { sendToGarminMobile(route); return; }
+  if (!session) { popup?.close(); sendToGarminMobile(route); return; }
+
+  if (!conn) {
+    if (!popup) { showToast('Autorise les pop-ups pour connecter ton compte Garmin', true); return; }
+    showToast('Connecte d\'abord ton compte Garmin…');
+    popup.location.href = '/api/garmin/start?access_token=' + encodeURIComponent(session.access_token);
+    const connected = await waitForGarminPopup(popup);
+    if (!connected) { showToast('Connexion Garmin annulée ou échouée', true); return; }
+    refreshGarminStatus();
+  } else {
+    popup?.close();
+  }
 
   showToast('Envoi vers Garmin…');
   try {
