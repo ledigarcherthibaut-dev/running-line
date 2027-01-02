@@ -2336,15 +2336,22 @@ async function generateRoutes() {
 
     } else {
       updateProgress(2, 'Recherche des meilleurs segments…');
-      const angles = [0, 72, 144, 216, 288];
+      const angles = [0, 72, 144, 216, 288].map(a => a + (Math.random() - .5) * 20);
       const valid = [], backup = [];
 
-      for (let i = 0; i < angles.length; i++) {
-        const heading = angles[i] + (Math.random() - .5) * 20;
+      updateProgress(3, 'Calcul des boucles…');
+      setStatus('Calcul des boucles…', 'loading');
+
+      // Chaque angle tourne dans sa propre chaîne, en parallèle des 4 autres
+      // (gros gain de temps : le réseau domine le coût, pas le CPU). La
+      // correction d'échelle passe à la méthode de la sécante dès qu'on a 2
+      // mesures — elle estime directement l'échelle qui annule l'erreur de
+      // distance au lieu d'une simple règle de trois — ce qui converge plus
+      // vite et permet un seuil de précision plus serré sans essai de plus.
+      async function tryAngle(heading) {
         let scale = .95, att = 0;
-        updateProgress(3, 'Boucle ' + (i+1) + '/' + angles.length + '…');
-        setStatus('Boucle ' + (i+1) + '/' + angles.length + '…', 'loading');
-        while (att < 4) {
+        let prevScale = null, prevDistKm = null;
+        while (att < 4 && valid.length < 3) {
           try {
             const feat     = await fetchBRouterMultiPoint(loopWpts(startCoords, targetKm, heading, scale), profile);
             const coords    = feat.geometry.coordinates;
@@ -2356,17 +2363,27 @@ async function generateRoutes() {
             const trailOk = !isTrail || (purity && purity.pct <= 30);
             const cand = { coords, elevation, distKm, purity };
             const isDup = valid.some(v => routesSimilar(v, cand));
-            if (eErr <= 60 && dErr < .18 && trailOk && !isDup) { valid.push(cand); break; }
-            else backup.push({ ...cand, score: eErr + dErr * 100 + (isTrail && purity ? Math.max(0, purity.pct - 30) * 2 : 0) });
-            scale *= (targetKm / distKm);
-            if (elevation.totalAscent < targetDP && isTrail) scale *= 1.1;
-            if (isTrail && purity && purity.pct > 30) scale *= 1.12;
+            if (eErr <= 45 && dErr < .13 && trailOk && !isDup) { valid.push(cand); break; }
+            backup.push({ ...cand, score: eErr + dErr * 100 + (isTrail && purity ? Math.max(0, purity.pct - 30) * 2 : 0) });
+
+            let nextScale;
+            if (prevScale !== null && distKm !== prevDistKm) {
+              const slope = (scale - prevScale) / (distKm - prevDistKm);
+              nextScale = scale + slope * (targetKm - distKm);
+            } else {
+              nextScale = scale * (targetKm / distKm);
+            }
+            prevScale = scale; prevDistKm = distKm;
+            if (elevation.totalAscent < targetDP && isTrail) nextScale *= 1.1;
+            if (isTrail && purity && purity.pct > 30) nextScale *= 1.12;
+            scale = Math.max(.3, Math.min(3, nextScale));
             att++;
-            await delay(120);
+            if (att < 4 && valid.length < 3) await delay(80);
           } catch { scale *= .8; att++; }
         }
-        if (valid.length >= 3) break;
       }
+
+      await Promise.all(angles.map(tryAngle));
 
       updateProgress(4, 'Calcul de l\'altim\xe9trie…');
       await delay(200);
