@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Running Line — Maquette v1 (landing, thème clair)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF8F3; --surface:#FFFFFF; --surface2:#F3EFE6; --surface3:#EAE4D6;
+  --border:rgba(20,22,18,.09); --border2:rgba(20,22,18,.16);
+  --ink:#14160F; --ink2:rgba(20,22,15,.62); --ink3:rgba(20,22,15,.4);
+  --accent:#DCEB3A; --accent-ink:#14160F; --accent-deep:#AFC413;
+  --distance:#2F6FE0; --distance-dim:rgba(47,111,224,.10);
+  --elevation:#E8762C; --elevation-dim:rgba(232,118,44,.10);
+  --pace:#7C5CE0; --pace-dim:rgba(124,92,224,.10);
+  --trail:#3D7A4E; --road:#5B6472;
+  --r-sm:10px; --r-md:14px; --r-lg:22px; --r-xl:30px; --r-full:999px;
+  --shadow-sm:0 2px 10px rgba(20,22,15,.05);
+  --shadow-md:0 10px 34px rgba(20,22,15,.08);
+  --shadow-lg:0 22px 64px rgba(20,22,15,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Roboto',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.logo-word{font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.mono{font-family:'Roboto Mono',monospace}
+
+/* ── LOGO (motif récurrent) ── */
+.logo-mark{display:inline-flex;align-items:center;justify-content:center;border-radius:9px;background:var(--accent)}
+.zig{stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+
+/* ── NAV ── */
+nav{position:sticky;top:0;z-index:20;background:rgba(250,248,243,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px}
+.brand .logo-mark{width:32px;height:32px}
+.brand em{font-style:normal;color:var(--accent-deep)}
+.nav-links{display:flex;align-items:center;gap:30px}
+.nav-links a:not(.nav-cta){font-size:14px;color:var(--ink2);font-weight:500}
+.nav-links a:not(.nav-cta):hover{color:var(--ink)}
+.nav-cta{background:var(--ink);color:#fff;border-radius:var(--r-full);padding:11px 22px;font-size:13px;font-weight:700;letter-spacing:.02em}
+.nav-cta:hover{background:#000}
+@media(max-width:720px){.nav-links a:not(.nav-cta){display:none}}
+
+/* ── HERO ── */
+.hero{position:relative;overflow:hidden;padding:88px 0 64px}
+.topo{position:absolute;inset:0;opacity:.55;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cg fill='none' stroke='%2314160F' stroke-opacity='0.05' stroke-width='1.4'%3E%3Cpath d='M0 420 Q150 340 300 420 T600 420'/%3E%3Cpath d='M0 460 Q150 380 300 460 T600 460'/%3E%3Cpath d='M0 500 Q150 420 300 500 T600 500'/%3E%3Cpath d='M0 300 Q150 220 300 300 T600 300'/%3E%3Cpath d='M0 260 Q150 180 300 260 T600 260'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat:repeat-x;background-size:600px 600px;background-position:bottom center;
+  mask-image:linear-gradient(to bottom, transparent, black 40%, black 100%);}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.eyebrow{font-family:'Roboto Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-deep);background:rgba(175,196,19,.14);border:1px solid rgba(175,196,19,.3);display:inline-block;padding:5px 12px;border-radius:var(--r-full);margin-bottom:18px}
+h1{font-size:50px;line-height:1.02;letter-spacing:-.5px;margin:0 0 18px}
+h1 .hl{color:var(--accent-deep);-webkit-text-stroke:1px var(--ink)}
+.sub{font-size:16.5px;color:var(--ink2);max-width:480px;margin:0 0 30px}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{background:var(--accent);color:var(--accent-ink);border:none;border-radius:var(--r-full);padding:16px 26px;font-family:'Anton',sans-serif;font-size:14px;letter-spacing:.04em;text-transform:uppercase;box-shadow:var(--shadow-md);transition:transform .15s}
+.btn-primary:hover{transform:translateY(-2px)}
+.btn-ghost{background:transparent;border:1.5px solid var(--border2);border-radius:var(--r-full);padding:15px 24px;font-family:'Anton',sans-serif;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.btn-ghost:hover{border-color:var(--ink)}
+
+/* hero route-card visual */
+.hero-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--shadow-lg);padding:22px;position:relative}
+.hero-card-map{height:170px;border-radius:var(--r-lg);background:linear-gradient(135deg,#E9F1DC,#DCEAD0);position:relative;overflow:hidden;margin-bottom:16px}
+.hero-card-map svg{position:absolute;inset:0;width:100%;height:100%}
+.hc-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.hc-dot{width:9px;height:9px;border-radius:50%;background:var(--accent-deep)}
+.hc-name{font-family:'Anton',sans-serif;font-size:16px;flex:1}
+.hc-badge{font-family:'Roboto Mono',monospace;font-size:10px;padding:3px 9px;border-radius:var(--r-full);background:rgba(61,122,78,.12);color:var(--trail);border:1px solid rgba(61,122,78,.25)}
+.hc-stats{display:flex;gap:8px;margin-bottom:14px}
+.hc-stat{flex:1;border-radius:var(--r-sm);padding:9px 6px;text-align:center}
+.hc-stat.distance{background:var(--distance-dim)}
+.hc-stat.elevation{background:var(--elevation-dim)}
+.hc-stat.pace{background:var(--pace-dim)}
+.hc-stat-val{font-family:'Roboto Mono',monospace;font-size:14px;font-weight:700}
+.hc-stat.distance .hc-stat-val{color:var(--distance)}
+.hc-stat.elevation .hc-stat-val{color:var(--elevation)}
+.hc-stat.pace .hc-stat-val{color:var(--pace)}
+.hc-stat-lbl{font-size:8.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em;margin-top:2px}
+.hc-elev{height:38px}
+
+/* ── FEATURES ── */
+.section{padding:76px 0}
+.section-title{font-size:30px;letter-spacing:-.3px;margin:0 0 8px}
+.section-sub{color:var(--ink2);font-size:15px;margin:0 0 40px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:860px){.feature-grid{grid-template-columns:1fr 1fr}}
+.feature-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:26px 22px;transition:border-color .2s,transform .2s}
+.feature-card:hover{border-color:var(--border2);transform:translateY(-3px)}
+.f-icon{width:44px;height:44px;border-radius:var(--r-sm);background:var(--surface2);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.f-icon svg{stroke:var(--ink);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.feature-card h3{font-size:15px;letter-spacing:0;margin:0 0 8px}
+.feature-card p{font-size:13.5px;color:var(--ink2);margin:0;line-height:1.55}
+
+/* ── HOW ── */
+.how{background:var(--surface2)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+.step{background:var(--surface);border-radius:var(--r-lg);padding:24px;border:1px solid var(--border)}
+.step-num{font-family:'Anton',sans-serif;font-size:13px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--ink);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.step h3{font-size:15px;margin:0 0 6px}
+.step p{font-size:13.5px;color:var(--ink2);margin:0}
+
+/* ── FAQ ── */
+.faq-list{max-width:760px}
+.faq-item{border-bottom:1px solid var(--border);padding:16px 0}
+.faq-item summary{font-family:'Anton',sans-serif;font-size:13.5px;text-transform:none;letter-spacing:0;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:'+';font-family:'Roboto',sans-serif;font-weight:300;font-size:20px;color:var(--ink3)}
+.faq-item[open] summary::after{content:'–'}
+.faq-item p{font-size:13.5px;color:var(--ink2);margin:10px 0 0}
+
+/* ── FINAL CTA ── */
+.final-cta{background:var(--ink);color:#fff;text-align:center;border-radius:var(--r-xl);margin:0 24px;padding:60px 24px}
+.final-cta h2{color:#fff}
+.final-cta p{color:rgba(255,255,255,.66);margin-bottom:26px}
+
+footer{padding:40px 0;color:var(--ink3);font-size:13px;display:flex;justify-content:space-between;align-items:center}
+footer a{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">
+      <span class="logo-mark" style="width:32px;height:32px">
+        <svg width="20" height="20" viewBox="0 0 24 24"><polyline class="zig" points="2,17 7,9 11,13 15,6 19,11 22,8"/></svg>
+      </span>
+      <span class="logo-word">Running <em>Line</em></span>
+    </div>
+    <div class="nav-links">
+      <a href="#fonctionnalites">Fonctionnalités</a>
+      <a href="#exemple">Exemple</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav-cta" href="#">Se connecter</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="topo"></div>
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Générateur de parcours</div>
+      <h1>Trouve ton prochain<br/><span class="hl">terrain de jeu.</span></h1>
+      <p class="sub">Des parcours de course et de trail uniques, générés autour de toi en quelques secondes — selon ta distance, ton dénivelé et ton terrain préféré.</p>
+      <div class="hero-ctas">
+        <a class="btn-primary" href="#">Générer mon parcours →</a>
+        <a class="btn-ghost" href="#exemple">Voir un exemple</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="hero-card-map">
+        <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice">
+          <polyline points="30,140 70,60 120,100 170,40 220,90 270,50 320,110 360,70" fill="none" stroke="#14160F" stroke-opacity=".7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="30" cy="140" r="5" fill="#14160F"/>
+          <circle cx="360" cy="70" r="6" fill="#DCEB3A" stroke="#14160F" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="hc-head">
+        <span class="hc-dot"></span>
+        <span class="hc-name">Boucle de la Crête</span>
+        <span class="hc-badge">Trail pur</span>
+      </div>
+      <div class="hc-stats">
+        <div class="hc-stat distance"><div class="hc-stat-val">10,4</div><div class="hc-stat-lbl">km</div></div>
+        <div class="hc-stat elevation"><div class="hc-stat-val">+182</div><div class="hc-stat-lbl">D+ m</div></div>
+        <div class="hc-stat pace"><div class="hc-stat-val">5:34</div><div class="hc-stat-lbl">/km est.</div></div>
+      </div>
+      <svg class="hc-elev" viewBox="0 0 300 40" preserveAspectRatio="none">
+        <polyline points="0,32 25,28 45,14 70,22 95,8 120,18 150,26 175,12 200,20 230,6 260,16 300,10" fill="none" stroke="#AFC413" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="fonctionnalites">
+  <div class="wrap">
+    <h2 class="section-title">Tout pour planifier ta sortie</h2>
+    <p class="section-sub">Route ou trail, parcours généré ou fait main : Running Line s'adapte à la façon dont tu aimes courir.</p>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24"><polyline points="3,17 8,9 12,13 16,6 21,11"/></svg></div>
+        <h3>Génération sur mesure</h3>
+        <p>Choisis ta distance, ton dénivelé et ton type de terrain : Running Line génère une boucle adaptée autour de toi.</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 19c4-10 8-14 16-14"/><circle cx="4" cy="19" r="1.6" fill="#14160F"/><circle cx="20" cy="5" r="1.6" fill="#14160F"/></svg></div>
+        <h3>Tracé à la main</h3>
+        <p>Dessine ton propre itinéraire point par point sur la carte, avec un recalcul automatique sur les routes et sentiers réels.</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M5 19h14"/></svg></div>
+        <h3>Import &amp; édition GPX</h3>
+        <p>Importe une trace GPX existante, ajuste ses points directement sur la carte et récupère un itinéraire optimisé.</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 3v16a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7l-4-4H8a2 2 0 0 0-2 2z"/><polyline points="12,11 12,17" stroke-dasharray="0"/><polyline points="9,14 12,17 15,14"/></svg></div>
+        <h3>Sauvegarde &amp; partage</h3>
+        <p>Enregistre tes parcours favoris dans ton espace personnel et partage-les avec la communauté Running Line.</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7,11 12,16 17,11"/><path d="M5 19h14"/></svg></div>
+        <h3>Export GPX</h3>
+        <p>Télécharge n'importe quel parcours au format GPX pour le charger sur ta montre ou ton application de navigation.</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="#14160F" stroke="none"/></svg></div>
+        <h3>Mode clair &amp; sombre</h3>
+        <p>Une interface sombre ou claire, selon ta préférence — agréable à l'œil de jour comme de nuit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section how">
+  <div class="wrap">
+    <h2 class="section-title">Comment ça marche</h2>
+    <p class="section-sub">Trois étapes entre toi et ta prochaine sortie.</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h3>Choisis tes critères</h3><p>Distance, dénivelé, type de terrain, point de départ.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>Génère ton parcours</h3><p>Running Line calcule une boucle adaptée en quelques secondes.</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Lance-toi</h3><p>Ajuste-le si besoin, enregistre-le, exporte-le en GPX — et cours.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="wrap">
+    <h2 class="section-title">Questions fréquentes</h2>
+    <p class="section-sub">Ce qu'on te demande le plus souvent.</p>
+    <div class="faq-list">
+      <details class="faq-item" open><summary>Running Line est-il gratuit ?</summary><p>Oui, l'application est entièrement gratuite pour générer, tracer, sauvegarder et exporter tes parcours.</p></details>
+      <details class="faq-item"><summary>Puis-je envoyer mes parcours vers ma montre Garmin ?</summary><p>Oui, une fois ton compte Garmin connecté, tu peux envoyer n'importe quel parcours généré directement comme "Course" sur ton compte Garmin Connect.</p></details>
+      <details class="faq-item"><summary>Fonctionne-t-il en trail comme sur route ?</summary><p>Oui — choisis ton terrain préféré (route, trail ou mixte) et Running Line adapte la génération en conséquence.</p></details>
+    </div>
+  </div>
+</section>
+
+<div class="final-cta">
+  <h2 class="section-title">Prêt à tracer ta prochaine sortie ?</h2>
+  <p>Gratuit, sans carte bancaire, en moins d'une minute.</p>
+  <a class="btn-primary" href="#">Commencer maintenant →</a>
+</div>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;width:100%">
+    <span>© 2027 Running Line</span>
+    <a href="#">Politique de confidentialité</a>
+  </div>
+</footer>
+
+</body>
+</html>
