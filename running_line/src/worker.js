@@ -101,7 +101,11 @@ async function handleStart(request, url, env) {
 
   const codeVerifier = randomString(64);
   const codeChallenge = await sha256Base64url(codeVerifier);
-  const state = randomString(32);
+  // Préfixe 'p_' = flow ouvert dans un popup (bouton "Envoyer vers Garmin") :
+  // le callback doit le rediriger vers un hash dédié que boot() reconnaît
+  // pour se refermer tout seul au lieu d'afficher l'app dans le popup.
+  const isPopup = url.searchParams.get('popup') === '1';
+  const state = (isPopup ? 'p_' : '') + randomString(32);
 
   const upsert = await fetch(`${env.SUPABASE_URL}/rest/v1/garmin_oauth_state`, {
     method: 'POST',
@@ -137,6 +141,10 @@ async function handleCallback(url, env) {
   const state = url.searchParams.get('state');
   if (!code || !state) return Response.redirect(`${env.PUBLIC_BASE_URL}/app#garmin-error`, 302);
 
+  // Le préfixe 'p_' posé par handleStart indique que le flow vient du popup
+  // "Envoyer vers Garmin" : le hash de retour doit le dire à boot().
+  const suffix = state.startsWith('p_') ? '-popup' : '';
+
   const stateRes = await fetch(
     `${env.SUPABASE_URL}/rest/v1/garmin_oauth_state?state=eq.${encodeURIComponent(state)}&select=*`,
     {
@@ -148,7 +156,7 @@ async function handleCallback(url, env) {
   );
   const rows = await stateRes.json();
   const stateRow = rows && rows[0];
-  if (!stateRow) return Response.redirect(`${env.PUBLIC_BASE_URL}/app#garmin-error`, 302);
+  if (!stateRow) return Response.redirect(`${env.PUBLIC_BASE_URL}/app#garmin-error${suffix}`, 302);
 
   const redirectUri = `${env.PUBLIC_BASE_URL}/api/garmin/callback`;
   const basicAuth = btoa(`${env.GARMIN_CLIENT_ID}:${env.GARMIN_CLIENT_SECRET}`);
@@ -171,7 +179,7 @@ async function handleCallback(url, env) {
 
   if (!tokenRes.ok) {
     console.error('garmin token exchange failed', await tokenRes.text());
-    return Response.redirect(`${env.PUBLIC_BASE_URL}/app#garmin-error`, 302);
+    return Response.redirect(`${env.PUBLIC_BASE_URL}/app#garmin-error${suffix}`, 302);
   }
   const token = await tokenRes.json();
 
@@ -212,7 +220,7 @@ async function handleCallback(url, env) {
     }
   });
 
-  return Response.redirect(`${env.PUBLIC_BASE_URL}/app#garmin-connected`, 302);
+  return Response.redirect(`${env.PUBLIC_BASE_URL}/app#garmin-connected${suffix}`, 302);
 }
 
 /* ── Déconnexion volontaire (bouton côté app) ── */

@@ -513,12 +513,22 @@ async function finishOnboarding() {
    ══════════════════════════════════════════════════ */
 async function boot() {
   // Fenêtre popup du flow de connexion Garmin lancé depuis "Envoyer vers
-  // Garmin" : on informe juste la fenêtre d'origine du résultat puis on se
-  // referme, sans jamais afficher l'app dans le popup.
+  // Garmin" (hash dédié posé par le Worker, voir handleStart/handleCallback) :
+  // on informe la fenêtre d'origine du résultat puis on se referme, sans
+  // jamais afficher l'app dans le popup.
   const popupHash = window.location.hash;
-  if (window.opener && (popupHash === '#garmin-connected' || popupHash === '#garmin-error')) {
-    window.opener.postMessage({ type: 'garmin-oauth-result', success: popupHash === '#garmin-connected' }, window.location.origin);
+  if (popupHash === '#garmin-connected-popup' || popupHash === '#garmin-error-popup') {
+    const success = popupHash === '#garmin-connected-popup';
+    try { localStorage.setItem('rl_garmin_oauth_result', JSON.stringify({ success, ts: Date.now() })); } catch (e) {}
+    try { window.opener && window.opener.postMessage({ type: 'garmin-oauth-result', success }, window.location.origin); } catch (e) {}
     window.close();
+    // Si le navigateur refuse de fermer la fenêtre (rare), laisse un message
+    // clair plutôt que de charger toute l'app dans le popup.
+    setTimeout(() => {
+      document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;font:15px system-ui;text-align:center;padding:20px">' +
+        (success ? 'Compte Garmin connecté ✓<br>Tu peux fermer cette fenêtre.' : 'Échec de la connexion Garmin.<br>Tu peux fermer cette fenêtre.') +
+        '</div>';
+    }, 300);
     return;
   }
 
@@ -1415,25 +1425,39 @@ function buildGarminCourse(route) {
   };
 }
 
-/* Attend le résultat du flow OAuth Garmin ouvert dans un popup : résolu via le
-   message envoyé par boot() dans la fenêtre du popup, ou `false` si l'utilisateur
-   ferme le popup avant d'aller au bout. */
+/* Attend le résultat du flow OAuth Garmin ouvert dans un popup. Le popup peut
+   signaler via postMessage (window.opener) OU via localStorage — postMessage
+   ne marche pas toujours car les pages de login Garmin coupent souvent la
+   référence window.opener pour des raisons de sécurité (Cross-Origin-Opener-
+   Policy), localStorage+'storage' event est donc le chemin fiable. `false` si
+   l'utilisateur ferme le popup avant d'aller au bout. */
 function waitForGarminPopup(popup) {
   return new Promise((resolve) => {
     let settled = false;
-    const onMessage = (e) => {
-      if (e.origin !== window.location.origin || e.data?.type !== 'garmin-oauth-result') return;
+    const finish = (success) => {
+      if (settled) return;
       settled = true;
       window.removeEventListener('message', onMessage);
+      window.removeEventListener('storage', onStorage);
       clearInterval(poll);
-      resolve(!!e.data.success);
+      resolve(success);
+    };
+    const onMessage = (e) => {
+      if (e.origin !== window.location.origin || e.data?.type !== 'garmin-oauth-result') return;
+      finish(!!e.data.success);
+    };
+    const onStorage = (e) => {
+      if (e.key !== 'rl_garmin_oauth_result' || !e.newValue) return;
+      try { finish(!!JSON.parse(e.newValue).success); } catch (err) {}
     };
     window.addEventListener('message', onMessage);
+    window.addEventListener('storage', onStorage);
     const poll = setInterval(() => {
       if (popup.closed && !settled) {
         clearInterval(poll);
-        window.removeEventListener('message', onMessage);
-        resolve(false);
+        // Petite marge : un 'storage' event tout juste émis par le popup au
+        // moment de sa fermeture peut arriver un instant après ce poll.
+        setTimeout(() => finish(false), 300);
       }
     }, 500);
   });
@@ -1457,7 +1481,7 @@ async function sendToGarmin(route) {
   if (!conn) {
     if (!popup) { showToast('Autorise les pop-ups pour connecter ton compte Garmin', true); return; }
     showToast('Connecte d\'abord ton compte Garmin…');
-    popup.location.href = '/api/garmin/start?access_token=' + encodeURIComponent(session.access_token);
+    popup.location.href = '/api/garmin/start?popup=1&access_token=' + encodeURIComponent(session.access_token);
     const connected = await waitForGarminPopup(popup);
     if (!connected) { showToast('Connexion Garmin annulée ou échouée', true); return; }
     refreshGarminStatus();
