@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const SHELL_CACHE   = 'shell-' + CACHE_VERSION;
 const ROUTE_CACHE   = 'routes-' + CACHE_VERSION;
 
@@ -51,16 +51,20 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  /* App shell → cache-first */
+  /* App shell → stale-while-revalidate : sert le cache tout de suite si
+     disponible (rapide, marche hors-ligne), mais relance systématiquement une
+     requête réseau en arrière-plan pour rafraîchir le cache — sinon un déploi
+     reste invisible indéfiniment tant que le cache n'est jamais invalidé. */
   e.respondWith(
     caches.match(e.request).then(cached => {
-      if (cached) return cached;
-      return fetch(e.request).then(response => {
-        if (!response || response.status !== 200 || response.type === 'opaque') return response;
-        const clone = response.clone();
-        caches.open(SHELL_CACHE).then(c => c.put(e.request, clone));
+      const network = fetch(e.request).then(response => {
+        if (response && response.status === 200 && response.type !== 'opaque') {
+          const clone = response.clone();
+          caches.open(SHELL_CACHE).then(c => c.put(e.request, clone));
+        }
         return response;
-      });
+      }).catch(() => cached);
+      return cached || network;
     })
   );
 });
