@@ -18,12 +18,12 @@
 :root {
   --bg:#F5F0EF; --surface:#FFFFFF; --surface2:#F5F0EF; --surface3:#EDE8E7;
   --border:rgba(0,0,0,.08); --border2:rgba(0,0,0,.14);
-  --text:#000000; --text2:rgba(0,0,0,.62); --text3:rgba(0,0,0,.4);
+  --text:#000000; --text2:rgba(0,0,0,.62); --text3:rgba(0,0,0,.56);
   --accent:#F0FB6B; --accent-deep:#AFC413; --on-accent:#000000;
   --distance:#2F7FE0; --distance-dim:rgba(47,127,224,.10);
   --elevation:#FF7A3D; --elevation-dim:rgba(255,122,61,.10);
   --pace:#8662E8; --pace-dim:rgba(134,98,232,.10);
-  --trail:#2E8B4E; --road:#5B6472;
+  --trail:#22C55E; --road:#5B6472;
   --r-sm:10px; --r-md:14px; --r-lg:22px; --r-xl:30px; --r-full:999px;
   --shadow-sm:0 2px 10px rgba(0,0,0,.05);
   --shadow-md:0 10px 32px rgba(0,0,0,.08);
@@ -137,6 +137,7 @@ h1 .hl { color: var(--accent-deep); }
 .route-card .map-box svg { width: 100%; height: auto; display: block; }
 .route-card h4 { margin: 0 0 4px; font-size: 16px; font-weight: 700; font-family: 'Roboto', sans-serif; text-transform: none; }
 .route-card .tag { display: inline-block; font-family: 'Roboto Mono', monospace; font-size: 10.5px; color: #fff; background: var(--trail); border-radius: var(--r-full); padding: 3px 10px; font-weight: 700; margin-bottom: 10px; }
+.route-card .tag.road { background: var(--road); }
 .route-stats { display: flex; gap: 8px; margin-top: 14px; }
 .route-stats div { flex: 1; text-align: center; border-radius: var(--r-sm); padding: 8px 4px; }
 .route-stats div:nth-child(1) { background: var(--distance-dim); }
@@ -150,7 +151,7 @@ h1 .hl { color: var(--accent-deep); }
 @media (max-width: 760px) {
   .example-grid { grid-template-columns: 1fr; }
   .example-text .section-title, .example-text .section-sub { text-align: center; margin: 0 auto; }
-  .example-list { align-items: center; text-align: left; max-width: 340px; margin: 24px auto 0; }
+  .example-list { align-items: flex-start; text-align: left; max-width: 340px; margin: 24px auto 0; }
 }
 
 /* ── HOW IT WORKS ── */
@@ -317,19 +318,19 @@ footer a:hover { color: var(--text2); }
       </ul>
     </div>
     <div class="route-card">
-      <span class="tag">Trail pur</span>
-      <h4>Boucle de la Crête</h4>
+      <span class="tag road">Route plate</span>
+      <h4>Tour du Parc</h4>
       <div class="map-box">
         <svg viewBox="0 0 280 160" fill="none">
-          <polyline points="20,130 55,80 90,95 120,40 150,60 175,30 205,55 230,35 255,60" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))"/>
-          <circle cx="20" cy="130" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
-          <circle cx="255" cy="60" r="5" fill="#F0FB6B" stroke="#000000" stroke-width="1.5"/>
+          <polyline points="20,100 55,95 90,105 120,92 150,98 175,88 205,96 230,90 255,94" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))"/>
+          <circle cx="20" cy="100" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+          <circle cx="255" cy="94" r="5" fill="#F0FB6B" stroke="#000000" stroke-width="1.5"/>
         </svg>
       </div>
       <div class="route-stats">
-        <div><span class="v">10,4 km</span><span class="l">Distance</span></div>
-        <div><span class="v">+182 m</span><span class="l">D+</span></div>
-        <div><span class="v">5:34</span><span class="l">/km est.</span></div>
+        <div><span class="v">6,2 km</span><span class="l">Distance</span></div>
+        <div><span class="v">+35 m</span><span class="l">D+</span></div>
+        <div><span class="v">5:05</span><span class="l">/km est.</span></div>
       </div>
     </div>
   </div>

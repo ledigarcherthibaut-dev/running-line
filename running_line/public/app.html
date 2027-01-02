@@ -208,7 +208,7 @@
     </div>
     <div class="account-row"><span class="ar-label">Parcours sauvegardés</span><span class="ar-val" id="account-count">—</span></div>
     <div style="margin-top:18px;margin-bottom:14px">
-      <p style="font-family:'Roboto Mono',monospace;font-size:9.5px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px"><img src="assets/icons/garmin-logo.png" alt="" class="garmin-icon" width="16" height="16">Garmin Connect</p>
+      <p style="font-family:'Roboto Mono',monospace;font-size:9.5px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px"><img src="assets/icons/garmin-logo-tight.png" alt="" class="garmin-icon" width="20" height="20">Garmin Connect</p>
       <div id="garmin-disconnected-row" style="display:none;align-items:center;justify-content:space-between;gap:10px">
         <span style="font-size:12px;color:var(--text2)">Non connecté</span>
         <button class="btn-secondary" style="margin-top:0;font-size:12px;min-height:38px;padding:0 14px" onclick="garminConnect()">Connecter mon compte Garmin</button>
@@ -223,9 +223,7 @@
       <div class="form-field" style="margin-bottom:8px"><input id="new-pass-input" class="form-input" type="password" placeholder="Nouveau mot de passe" autocomplete="new-password"/></div>
       <button class="btn-primary" onclick="doUpdatePassword()" style="font-size:13px;min-height:46px">Mettre à jour</button>
     </div>
-    <div class="danger-zone"><p>⚠️ Zone dangereuse</p>
-      <button class="btn-secondary" style="border-color:rgba(255,107,107,.3);color:var(--danger);margin-top:0" onclick="doLogout()">Se déconnecter</button>
-    </div>
+    <button class="btn-secondary" onclick="doLogout()" style="margin-top:10px">Se déconnecter</button>
     <button class="btn-secondary" onclick="backToApp()" style="margin-top:10px">← Retour à l'app</button>
     <a href="privacy.html" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:16px;font-size:11px;color:var(--text3);text-decoration:none">Politique de confidentialité</a>
   </div>
@@ -272,9 +270,9 @@
 <div class="modal-backdrop" id="garmin-modal" role="dialog" aria-modal="true" aria-labelledby="garmin-modal-title">
   <div class="modal-sheet">
     <div class="modal-handle"></div>
-    <h3 id="garmin-modal-title" style="color:var(--sky);display:flex;align-items:center;gap:8px"><img src="assets/icons/garmin-logo.png" alt="" class="garmin-icon" width="22" height="22">Envoyer vers Garmin</h3>
+    <h3 id="garmin-modal-title" style="color:var(--sky);display:flex;align-items:center;gap:8px"><img src="assets/icons/garmin-logo-tight.png" alt="" class="garmin-icon" width="28" height="28">Envoyer vers Garmin</h3>
     <p>Le fichier <strong id="garmin-filename">parcours.gpx</strong> a été téléchargé.</p>
-    <a href="https://connect.garmin.com/modern/courses/create" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;background:rgba(103,212,255,.08);border:1.5px solid rgba(103,212,255,.3);border-radius:var(--r-md);color:var(--sky);font-family:'Anton',sans-serif;font-weight:700;font-size:14px;text-align:center;text-decoration:none;margin-bottom:14px;min-height:46px;line-height:2"><img src="assets/icons/garmin-logo.png" alt="" class="garmin-icon" width="18" height="18">Ouvrir Garmin Connect →</a>
+    <a href="https://connect.garmin.com/modern/courses/create" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;background:rgba(103,212,255,.08);border:1.5px solid rgba(103,212,255,.3);border-radius:var(--r-md);color:var(--sky);font-family:'Anton',sans-serif;font-weight:700;font-size:14px;text-align:center;text-decoration:none;margin-bottom:14px;min-height:46px;line-height:2"><img src="assets/icons/garmin-logo-tight.png" alt="" class="garmin-icon" width="24" height="24">Ouvrir Garmin Connect →</a>
     <ol><li>Menu <strong>Plus</strong> → <strong>Entraînements</strong> → <strong>Parcours</strong></li><li>Icône <strong>↑ Importer</strong> → sélectionne le GPX</li></ol>
     <button class="modal-close" onclick="closeModal('garmin-modal')">Compris ✓</button>
   </div>
@@ -288,10 +286,10 @@
     <label style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text2);cursor:pointer;margin-bottom:9px"><input type="checkbox" id="save-fav-check" style="width:16px;height:16px;accent-color:var(--fav);cursor:pointer"/> Marquer en favori ⭐</label>
     <div style="background:var(--accent-dim);border:1px solid rgba(240,251,107,.45);border-radius:var(--r-md);padding:12px 14px;margin-bottom:16px;cursor:pointer" onclick="document.getElementById('save-public-check').click()">
       <label style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text);cursor:pointer">
-        <input type="checkbox" id="save-public-check" style="width:16px;height:16px;accent-color:var(--secondary);cursor:pointer" checked/>
+        <input type="checkbox" id="save-public-check" style="width:16px;height:16px;accent-color:var(--secondary);cursor:pointer"/>
         <div>
           <div style="font-weight:600">🌍 Partager à la communauté</div>
-          <div style="font-size:11px;color:var(--text2);margin-top:2px;font-family:'Roboto Mono',monospace">Visible dans l'explorateur pour tous</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:2px;font-family:'Roboto Mono',monospace">Ton point de départ sera visible publiquement dans l'explorateur</div>
         </div>
       </label>
     </div>
@@ -391,7 +389,21 @@
             <div class="hero-photo" style="background-image:url('https://picsum.photos/seed/runningline-app-home/500/400')"></div>
           </div>
 
-          <div class="home-stats">
+          <div class="home-section" id="home-empty-state" style="display:none">
+            <div class="section-hd">
+              <div>
+                <div class="section-hd-title">Lance-toi</div>
+                <div class="section-hd-sub">Choisis une distance pour générer ton premier parcours</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="cta-secondary" onclick="quickGenerate('road',5)">🛣️ 5 km route</button>
+              <button class="cta-secondary" onclick="quickGenerate('trail',10)">🏔️ 10 km trail</button>
+              <button class="cta-secondary" onclick="quickGenerate('endurance',15)">🌿 15 km mixte</button>
+            </div>
+          </div>
+
+          <div class="home-stats" id="home-stats-grid">
             <div class="stat-card">
               <div class="stat-card-icon distance"><svg width="18" height="18" viewBox="0 0 24 24"><polyline points="3,17 8,9 12,13 16,6 21,11"/></svg></div>
               <div class="stat-card-val" id="stat-km">0 <span>km</span></div>
@@ -785,7 +797,7 @@
     <!-- ══ MY ROUTES PAGE ══ -->
     <div class="page" id="page-routes">
       <div class="routes-header">
-        <div class="routes-title">📁 Mes parcours</div>
+        <div class="routes-title" style="display:flex;align-items:center;gap:10px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Mes parcours</div>
         <div class="routes-sub">Tes itinéraires sauvegardés</div>
         <div class="routes-actions">
           <button class="cta-primary" style="font-size:13px;padding:11px 20px" onclick="navigateTo('generate')">⚡ Nouveau parcours</button>
@@ -805,7 +817,7 @@
     <div class="page" id="page-explorer">
       <div class="explorer-sidebar">
         <div class="explorer-header">
-          <div class="explorer-title">🧭 Explorer</div>
+          <div class="explorer-title" style="display:flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>Explorer</div>
           <div class="explorer-sub">Sentiers balisés et parcours de la communauté</div>
         </div>
         <div class="filter-tabs">
@@ -815,7 +827,7 @@
         <div class="explorer-body">
           <!-- Sentiers tab -->
           <div id="explorer-trails-tab">
-            <button class="gen-btn-next" style="width:100%;margin-bottom:14px;font-size:13px;padding:11px;min-height:44px" onclick="loadExistingTrails()">🔍 Rechercher des sentiers nearby</button>
+            <button class="gen-btn-next" style="width:100%;margin-bottom:14px;font-size:13px;padding:11px;min-height:44px" onclick="loadExistingTrails()">🔍 Rechercher des sentiers</button>
             <div id="existing-trails-list"></div>
           </div>
           <!-- Community tab -->
@@ -978,7 +990,7 @@
   <!-- Page 2 : Parcours -->
   <div class="mobile-page" data-page="parcours">
     <div class="mobile-page-content">
-      <div class="mobile-page-title">📁 Mes parcours</div>
+      <div class="mobile-page-title" style="display:flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Mes parcours</div>
       <div id="mobile-saved-list"></div>
     </div>
   </div>
@@ -986,7 +998,7 @@
   <!-- Page 3 : Explorer -->
   <div class="mobile-page" data-page="explorer">
     <div class="mobile-page-content">
-      <div class="mobile-page-title">🧭 Explorer</div>
+      <div class="mobile-page-title" style="display:flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>Explorer</div>
       <div style="display:flex;gap:6px;margin-bottom:14px">
         <button class="filter-tab active" id="m-exp-tab-trails" onclick="mSwitchExplorerTab('trails')">🥾 Sentiers</button>
         <button class="filter-tab" id="m-exp-tab-community" onclick="mSwitchExplorerTab('community')">🌍 Communauté</button>

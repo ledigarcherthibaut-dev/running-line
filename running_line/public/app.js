@@ -186,6 +186,21 @@ function setFormError(id, m) {
   const e = document.getElementById(id);
   if (e) e.textContent = m;
 }
+/* Traduit les messages d'erreur bruts de Supabase (auth ou base de données,
+   toujours en anglais) en français pour rester cohérent avec le reste de
+   l'interface — retombe sur un message générique pour les cas non prévus. */
+function toFrenchError(message) {
+  if (!message) return '';
+  const m = message.toLowerCase();
+  if (m.includes('invalid login credentials'))        return 'Email ou mot de passe incorrect.';
+  if (m.includes('user already registered'))          return 'Un compte existe déjà avec cet email.';
+  if (m.includes('email not confirmed'))               return 'Confirme ton email avant de te connecter.';
+  if (m.includes('password should be at least'))       return 'Le mot de passe doit contenir au moins 6 caractères.';
+  if (m.includes('unable to validate email'))          return 'Adresse email invalide.';
+  if (m.includes('email rate limit') || m.includes('for security purposes')) return 'Trop de tentatives — réessaie dans quelques instants.';
+  if (m.includes('network') || m.includes('fetch'))    return 'Connexion impossible — vérifie ta connexion internet.';
+  return 'Une erreur est survenue. Réessaie dans un instant.';
+}
  
 async function doLogin() {
   setFormError('login-error', '');
@@ -195,7 +210,7 @@ async function doLogin() {
   setFormLoading('login-btn', true);
   const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
   setFormLoading('login-btn', false);
-  if (error) { setFormError('login-error', error.message); return; }
+  if (error) { setFormError('login-error', toFrenchError(error.message)); return; }
   currentUser = data.user;
   await loadProfile();
 }
@@ -209,7 +224,7 @@ async function doRegister() {
   setFormLoading('reg-btn', true);
   const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { name } } });
   setFormLoading('reg-btn', false);
-  if (error) { setFormError('reg-error', error.message); return; }
+  if (error) { setFormError('reg-error', toFrenchError(error.message)); return; }
   currentUser = data.user;
   showScreen('screen-onboarding');
 }
@@ -223,7 +238,7 @@ async function doForgot() {
     redirectTo: window.location.origin + window.location.pathname
   });
   setFormLoading('forgot-btn', false);
-  if (error) { setFormError('forgot-error', error.message); return; }
+  if (error) { setFormError('forgot-error', toFrenchError(error.message)); return; }
   showToast('📧 Email envoyé !');
   setTimeout(() => showScreen('screen-login'), 2000);
 }
@@ -239,7 +254,7 @@ async function doUpdatePassword() {
   const np = document.getElementById('new-pass-input').value;
   if (np.length < 6) { showToast('Mot de passe trop court', true); return; }
   const { error } = await sb.auth.updateUser({ password: np });
-  if (error) { showToast('Erreur : ' + error.message, true); return; }
+  if (error) { showToast('Erreur : ' + toFrenchError(error.message), true); return; }
   showToast('✓ Mot de passe mis à jour');
   document.getElementById('new-pass-input').value = '';
 }
@@ -322,8 +337,22 @@ function populateAccountScreen() {
 
 async function savePhysicalData() {
   if (!currentUser || !userProfile) return;
-  const vma   = parseFloat(document.getElementById('acc-vma-input')?.value) || null;
-  const fcMax = parseInt(document.getElementById('acc-fcmax-input')?.value)  || null;
+  const vmaInput = document.getElementById('acc-vma-input');
+  const fcInput  = document.getElementById('acc-fcmax-input');
+  const vmaRaw   = vmaInput?.value;
+  const fcRaw    = fcInput?.value;
+  const vma      = vmaRaw ? parseFloat(vmaRaw) : null;
+  const fcMax    = fcRaw  ? parseInt(fcRaw)    : null;
+  if (vma !== null && (isNaN(vma) || vma < 5 || vma > 30)) {
+    showToast('VMA invalide — entre 5 et 30 km/h', true);
+    vmaInput.value = userProfile.vma || '';
+    return;
+  }
+  if (fcMax !== null && (isNaN(fcMax) || fcMax < 100 || fcMax > 230)) {
+    showToast('FC max invalide — entre 100 et 230 bpm', true);
+    fcInput.value = userProfile.fc_max || '';
+    return;
+  }
   const rec = { ...userProfile, id: currentUser.id, vma, fc_max: fcMax, updated_at: new Date().toISOString() };
   const { error } = await sb.from('profiles').upsert(rec);
   if (!error) { userProfile = rec; showToast('Données physiques enregistrées'); }
@@ -348,10 +377,19 @@ function accSelectPref(pref, val, btn) {
    HOME STATS
    ══════════════════════════════════════════════════ */
 function updateHomeStats() {
+  const emptyState = document.getElementById('home-empty-state');
+  const statsGrid  = document.getElementById('home-stats-grid');
+  if (emptyState && statsGrid) {
+    const isEmpty = savedRoutes.length === 0;
+    emptyState.style.display = isEmpty ? 'block' : 'none';
+    statsGrid.style.display  = isEmpty ? 'none'  : 'grid';
+  }
+  if (savedRoutes.length === 0) return;
+
   const km   = savedRoutes.reduce((s, r) => s + (r.distKm || 0), 0);
   const dp   = savedRoutes.reduce((s, r) => s + (r.elevation?.totalAscent || 0), 0);
   const favs = savedRoutes.filter(r => r.isFav).length;
- 
+
   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
   setVal('stat-km',     km.toFixed(0) + ' <span>km</span>');
   setVal('stat-dp',     dp.toFixed(0) + ' <span>m</span>');
@@ -401,6 +439,7 @@ function quickGenerate(type, km) {
     if (mcVal)  mcVal.textContent = km;
     // Prérégler terrain selon type
     if (type === 'trail') setTerrain('trail');
+    else if (type === 'road') setTerrain('road');
     else if (type === 'recovery' || type === 'endurance') setTerrain('mixed');
   }, 100);
 }
@@ -431,9 +470,9 @@ function obPrev(s) {
   updateDots(s - 1);
 }
 function obSkip(s) {
-  if (s === 1 && !obChoices.level)   obChoices.level   = 'intermediate';
-  if (s === 2 && !obChoices.terrain) obChoices.terrain = 'mixed';
-  if (s === 3 && !obChoices.dist)    obChoices.dist    = '10';
+  if (s === 1 && !obChoices.level)   { obChoices.level   = 'intermediate'; showToast('Niveau réglé sur Intermédiaire — modifiable dans Mon compte'); }
+  if (s === 2 && !obChoices.terrain) { obChoices.terrain = 'mixed';        showToast('Terrain réglé sur Mixte — modifiable dans Mon compte'); }
+  if (s === 3 && !obChoices.dist)    { obChoices.dist    = '10';           showToast('Distance réglée sur 10 km — modifiable dans Mon compte'); }
   if (s < OB_STEPS_TOTAL) {
     document.getElementById('ob-step-' + s).classList.remove('active');
     document.getElementById('ob-step-' + (s + 1)).classList.add('active');
@@ -538,7 +577,7 @@ async function saveRouteDB(route, name, isFav, isPublic) {
   if (error && (error.message.includes('is_public') || error.message.includes('schema'))) {
     const fb = await sb.from('routes').insert([base]); error = fb.error;
   }
-  if (error) { showToast('Erreur : ' + error.message, true); return; }
+  if (error) { showToast('Erreur : ' + toFrenchError(error.message), true); return; }
   showToast(isFav ? '⭐ "' + name + '" en favori' : '💾 "' + name + '" sauvegardé');
   await fetchSavedRoutes();
 }
@@ -578,7 +617,7 @@ async function submitRating() {
     [{ user_id: currentUser.id, route_id: _pendingRate.routeId, score: _rateScore, comment }],
     { onConflict: 'user_id,route_id' }
   );
-  if (error) { showToast('Erreur : ' + error.message, true); return; }
+  if (error) { showToast('Erreur : ' + toFrenchError(error.message), true); return; }
   showToast('⭐ Note ' + _rateScore + '/5 envoyée !');
   closeModal('rate-modal'); _pendingRate = null; _rateScore = 0;
   loadCommunityRoutes();
@@ -603,7 +642,7 @@ function openSaveModal(idx) {
   const r = state.routes[idx];
   document.getElementById('save-name-input').value = r?.name || '';
   document.getElementById('save-fav-check').checked = false;
-  document.getElementById('save-public-check').checked = true;
+  document.getElementById('save-public-check').checked = false;
   document.getElementById('save-modal').classList.add('show');
 }
 function confirmSave() {
@@ -1534,7 +1573,7 @@ function renderResultCard(route, idx) {
       <button class="action-btn primary" onclick="event.stopPropagation();openSaveModal(${idx})">💾 Sauvegarder</button>
       <button class="action-btn primary" onclick="event.stopPropagation();downloadGPX(state.routes[${idx}])">⬇ GPX</button>
     </div>
-    <button class="action-btn garmin" style="width:100%;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px" onclick="event.stopPropagation();sendToGarmin(state.routes[${idx}])"><img src="assets/icons/garmin-logo.png" alt="" class="garmin-icon" width="16" height="16">Envoyer vers Garmin</button>
+    <button class="action-btn garmin" style="width:100%;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px" onclick="event.stopPropagation();sendToGarmin(state.routes[${idx}])"><img src="assets/icons/garmin-logo-tight.png" alt="" class="garmin-icon" width="20" height="20">Envoyer vers Garmin</button>
   </div>`;
  
   // Desktop results strip
@@ -1738,6 +1777,7 @@ function startDrawMode() {
   if (!map) { showToast('Carte non initialisée', true); return; }
   document.getElementById('draw-toolbar').classList.add('visible');
   document.getElementById('draw-info-pill').classList.add('visible');
+  document.getElementById('m-generate-sheet')?.classList.add('sheet-hidden');
   // S'assurer que le listener est bien sur la bonne carte
   if (state.drawMap) state.drawMap.on('click', onMapClick);
   else map.on('click', onMapClick);
@@ -1753,6 +1793,7 @@ function stopDrawMode() {
   maps.forEach(m => { m.off('click', onMapClick); m.getContainer().style.cursor = ''; });
   document.getElementById('draw-toolbar').classList.remove('visible');
   document.getElementById('draw-info-pill').classList.remove('visible');
+  document.getElementById('m-generate-sheet')?.classList.remove('sheet-hidden');
 }
  
 function setDrawTool(t) {
@@ -2006,7 +2047,7 @@ function drawFinish(mobile = false) {
         <button class="action-btn primary" onclick="openSaveModal(0)">💾 Sauvegarder</button>
         <button class="action-btn primary" onclick="downloadGPX(state.routes[0])">⬇ GPX</button>
       </div>
-      <button class="action-btn garmin" style="width:100%;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px" onclick="sendToGarmin(state.routes[0])"><img src="assets/icons/garmin-logo.png" alt="" class="garmin-icon" width="16" height="16">Envoyer vers Garmin</button>
+      <button class="action-btn garmin" style="width:100%;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px" onclick="sendToGarmin(state.routes[0])"><img src="assets/icons/garmin-logo-tight.png" alt="" class="garmin-icon" width="20" height="20">Envoyer vers Garmin</button>
     </div>`;
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const sub = elevation.elevations.filter((_, i) => i % Math.max(1, Math.floor(elevation.elevations.length / 80)) === 0);
@@ -2103,7 +2144,7 @@ async function shareRouteCommunity(id) {
   }
   const newVal = !r.isPublic;
   const { error } = await sb.from('routes').update({ is_public: newVal }).eq('id', id).eq('user_id', currentUser.id);
-  if (error) { showToast('Erreur : ' + error.message, true); return; }
+  if (error) { showToast('Erreur : ' + toFrenchError(error.message), true); return; }
   r.isPublic = newVal;
   showToast(newVal ? '🌍 Parcours partagé à la communauté !' : '🔒 Parcours retiré de la communauté');
   renderSavedList();
@@ -2121,7 +2162,7 @@ async function toggleRoutePublic(id) {
     .eq('id', id)
     .eq('user_id', currentUser.id);
 
-  if (error) { showToast('Erreur : ' + error.message, true); return; }
+  if (error) { showToast('Erreur : ' + toFrenchError(error.message), true); return; }
 
   r.isPublic = newVal;
   showToast(newVal ? 'Parcours partagé dans l\'explorateur' : 'Parcours rendu privé');
@@ -2356,7 +2397,7 @@ function populateResultsPanel(routes) {
           GPX
         </button>
         <button class="rp-btn garmin" onclick="event.stopPropagation();sendToGarmin(state.routes[${idx}])">
-          <img src="assets/icons/garmin-logo.png" alt="" class="garmin-icon" width="12" height="12">
+          <img src="assets/icons/garmin-logo-tight.png" alt="" class="garmin-icon" width="16" height="16">
           Garmin
         </button>
       </div>`;
