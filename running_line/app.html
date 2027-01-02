@@ -157,7 +157,7 @@
     <div class="ob-step" id="ob-step-4">
       <p class="ob-step-title">Connecte ta montre</p>
       <p class="ob-step-sub">Relie ton compte Garmin pour envoyer tes parcours directement dessus — facultatif, faisable à tout moment depuis l'onglet <strong>Mon compte</strong>.</p>
-      <div style="text-align:center;font-size:40px;margin:14px 0 22px">⌚</div>
+      <div style="text-align:center;margin:14px 0 22px"><img src="assets/icons/garmin-logo.png" alt="Garmin" class="garmin-icon" width="56" height="56"></div>
       <button class="btn-primary" onclick="obConnectGarmin()">Connecter mon compte Garmin</button>
       <button class="btn-secondary" onclick="finishOnboarding()">Plus tard</button>
       <button class="btn-secondary" style="margin-top:6px;font-size:12px;opacity:.7" onclick="obPrev(4)">← Retour</button>
@@ -208,7 +208,7 @@
     </div>
     <div class="account-row"><span class="ar-label">Parcours sauvegardés</span><span class="ar-val" id="account-count">—</span></div>
     <div style="margin-top:18px;margin-bottom:14px">
-      <p style="font-family:'Roboto Mono',monospace;font-size:9.5px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">Garmin Connect</p>
+      <p style="font-family:'Roboto Mono',monospace;font-size:9.5px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px"><img src="assets/icons/garmin-logo.png" alt="" class="garmin-icon" width="16" height="16">Garmin Connect</p>
       <div id="garmin-disconnected-row" style="display:none;align-items:center;justify-content:space-between;gap:10px">
         <span style="font-size:12px;color:var(--text2)">Non connecté</span>
         <button class="btn-secondary" style="margin-top:0;font-size:12px;min-height:38px;padding:0 14px" onclick="garminConnect()">Connecter mon compte Garmin</button>
@@ -272,9 +272,9 @@
 <div class="modal-backdrop" id="garmin-modal" role="dialog" aria-modal="true" aria-labelledby="garmin-modal-title">
   <div class="modal-sheet">
     <div class="modal-handle"></div>
-    <h3 id="garmin-modal-title" style="color:var(--sky)">📲 Envoyer vers Garmin</h3>
+    <h3 id="garmin-modal-title" style="color:var(--sky);display:flex;align-items:center;gap:8px"><img src="assets/icons/garmin-logo.png" alt="" class="garmin-icon" width="22" height="22">Envoyer vers Garmin</h3>
     <p>Le fichier <strong id="garmin-filename">parcours.gpx</strong> a été téléchargé.</p>
-    <a href="https://connect.garmin.com/modern/courses/create" target="_blank" rel="noopener" style="display:block;width:100%;padding:13px;background:rgba(103,212,255,.08);border:1.5px solid rgba(103,212,255,.3);border-radius:var(--r-md);color:var(--sky);font-family:'Anton',sans-serif;font-weight:700;font-size:14px;text-align:center;text-decoration:none;margin-bottom:14px;min-height:46px;line-height:2">Ouvrir Garmin Connect →</a>
+    <a href="https://connect.garmin.com/modern/courses/create" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;background:rgba(103,212,255,.08);border:1.5px solid rgba(103,212,255,.3);border-radius:var(--r-md);color:var(--sky);font-family:'Anton',sans-serif;font-weight:700;font-size:14px;text-align:center;text-decoration:none;margin-bottom:14px;min-height:46px;line-height:2"><img src="assets/icons/garmin-logo.png" alt="" class="garmin-icon" width="18" height="18">Ouvrir Garmin Connect →</a>
     <ol><li>Menu <strong>Plus</strong> → <strong>Entraînements</strong> → <strong>Parcours</strong></li><li>Icône <strong>↑ Importer</strong> → sélectionne le GPX</li></ol>
     <button class="modal-close" onclick="closeModal('garmin-modal')">Compris ✓</button>
   </div>

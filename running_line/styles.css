@@ -741,6 +741,7 @@ input, select, textarea { font-family: inherit; }
   box-shadow: var(--shadow-md); border: 1px solid var(--border);
 }
 @media (max-width: 768px) { .hero-photo { display: none; } }
+.garmin-icon { border-radius: 22%; display: inline-block; vertical-align: middle; object-fit: cover; flex-shrink: 0; }
 .cta-primary {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 14px 28px;
