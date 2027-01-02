@@ -82,7 +82,7 @@ h1 .hl { color: var(--accent-deep); }
 .btn-secondary:hover { border-color: var(--text); }
 
 .hero-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: var(--shadow-lg); padding: 22px; position: relative; z-index: 1; }
-.hero-card-map { height: 170px; border-radius: var(--r-lg); background: linear-gradient(135deg,#E9F1DC,#DCEAD0); position: relative; overflow: hidden; margin-bottom: 16px; }
+.hero-card-map { height: 170px; border-radius: var(--r-lg); background: linear-gradient(135deg,rgba(10,15,8,.2),rgba(10,15,8,.4)), url('https://picsum.photos/seed/runningline-hero/800/400') center/cover; position: relative; overflow: hidden; margin-bottom: 16px; }
 .hero-card-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .hc-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-deep); flex-shrink: 0; }
@@ -133,7 +133,7 @@ h1 .hl { color: var(--accent-deep); }
 .example-list li { font-size: 14px; color: var(--text2); padding-left: 24px; position: relative; }
 .example-list li::before { content: '✓'; position: absolute; left: 0; color: var(--accent-deep); font-weight: 700; }
 .route-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl); padding: 22px; box-shadow: var(--shadow-md); }
-.route-card .map-box { background: linear-gradient(135deg,#E9F1DC,#DCEAD0); border-radius: var(--r-lg); padding: 18px; margin-bottom: 16px; }
+.route-card .map-box { background: linear-gradient(135deg,rgba(10,15,8,.2),rgba(10,15,8,.4)), url('https://picsum.photos/seed/runningline-example/800/460') center/cover; border-radius: var(--r-lg); padding: 18px; margin-bottom: 16px; }
 .route-card .map-box svg { width: 100%; height: auto; display: block; }
 .route-card h4 { margin: 0 0 4px; font-size: 16px; font-weight: 700; font-family: 'Roboto', sans-serif; text-transform: none; }
 .route-card .tag { display: inline-block; font-family: 'Roboto Mono', monospace; font-size: 10.5px; color: #fff; background: var(--trail); border-radius: var(--r-full); padding: 3px 10px; font-weight: 700; margin-bottom: 10px; }
@@ -235,8 +235,8 @@ footer a:hover { color: var(--text2); }
     <div class="hero-card">
       <div class="hero-card-map">
         <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice">
-          <polyline points="30,140 70,60 120,100 170,40 220,90 270,50 320,110 360,70" fill="none" stroke="#000000" stroke-opacity=".75" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="30" cy="140" r="5" fill="#000000"/>
+          <polyline points="30,140 70,60 120,100 170,40 220,90 270,50 320,110 360,70" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))"/>
+          <circle cx="30" cy="140" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
           <circle cx="360" cy="70" r="6" fill="#F0FB6B" stroke="#000000" stroke-width="2"/>
         </svg>
       </div>
@@ -321,8 +321,8 @@ footer a:hover { color: var(--text2); }
       <h4>Boucle de la Crête</h4>
       <div class="map-box">
         <svg viewBox="0 0 280 160" fill="none">
-          <polyline points="20,130 55,80 90,95 120,40 150,60 175,30 205,55 230,35 255,60" stroke="#000000" stroke-opacity=".7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="20" cy="130" r="5" fill="#000000"/>
+          <polyline points="20,130 55,80 90,95 120,40 150,60 175,30 205,55 230,35 255,60" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))"/>
+          <circle cx="20" cy="130" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
           <circle cx="255" cy="60" r="5" fill="#F0FB6B" stroke="#000000" stroke-width="1.5"/>
         </svg>
       </div>

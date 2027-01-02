@@ -735,6 +735,12 @@ input, select, textarea { font-family: inherit; }
   max-width: 440px; margin-bottom: 28px;
 }
 .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+.hero-photo {
+  width: 180px; height: 140px; border-radius: var(--r-lg); flex-shrink: 0;
+  background-size: cover; background-position: center;
+  box-shadow: var(--shadow-md); border: 1px solid var(--border);
+}
+@media (max-width: 768px) { .hero-photo { display: none; } }
 .cta-primary {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 14px 28px;
@@ -1888,11 +1894,6 @@ h1, h2, h3 { font-family: 'Anton', sans-serif !important; font-weight: 400 !impo
 }
 .main-nav-btn:hover .nav-icon img { transform: scale(1.12); }
 
-/* ── VIDEO HERO BG ── */
-.home-hero-video {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; opacity: .06; pointer-events: none; z-index: 0;
-}
 
 /* ── UNIFIED GENERATE PANEL — CAMPUS COACH ── */
 
